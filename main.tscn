@@ -1,0 +1,33 @@
+[gd_scene format=3 uid="uid://brxnvh2yb8ah8"]
+
+[node name="Control" type="Control" unique_id=236737691]
+layout_mode = 3
+anchors_preset = 0
+offset_right = 40.0
+offset_bottom = 40.0
+
+[node name="HSplitContainer" type="HSplitContainer" parent="." unique_id=381296256]
+layout_mode = 0
+offset_right = 40.0
+offset_bottom = 40.0
+
+[node name="SubViewportContainer" type="SubViewportContainer" parent="HSplitContainer" unique_id=1981920690]
+layout_direction = 4
+layout_mode = 2
+
+[node name="SubViewport" type="SubViewport" parent="HSplitContainer/SubViewportContainer" unique_id=223874310]
+
+[node name="WorldEnvironment" type="WorldEnvironment" parent="HSplitContainer/SubViewportContainer/SubViewport" unique_id=278062842]
+
+[node name="GridMap" type="GridMap" parent="HSplitContainer/SubViewportContainer/SubViewport/WorldEnvironment" unique_id=503806762]
+
+[node name="Camera3D" type="Camera3D" parent="HSplitContainer/SubViewportContainer/SubViewport" unique_id=708393443]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.5, 0, 0.5)
+
+[node name="DirectionalLight3D" type="DirectionalLight3D" parent="HSplitContainer/SubViewportContainer/SubViewport" unique_id=43662523]
+
+[node name="ScrollContainer" type="ScrollContainer" parent="HSplitContainer" unique_id=1861887440]
+layout_mode = 2
+
+[node name="VBoxContainer" type="VBoxContainer" parent="HSplitContainer/ScrollContainer" unique_id=164011603]
+layout_mode = 2
