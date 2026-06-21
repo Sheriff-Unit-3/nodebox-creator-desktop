@@ -56,14 +56,14 @@ func _ready() -> void:
 		DisplayServer.set_icon(icon)
 
 	var root_bg := ColorRect.new()
-	root_bg.color = Color("#198eff")
+	root_bg.color = Global.BG_PRIMARY
 	root_bg.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	add_child(root_bg)
 	move_child(root_bg, 0)
 
 	_sidebar_wrapper = get_node("HSplitContainer/Sidebar/SidebarVBox") as VBoxContainer
 	var sidebar_bg := StyleBoxFlat.new()
-	sidebar_bg.bg_color = Color("#198eff")
+	sidebar_bg.bg_color = Global.BG_PRIMARY
 	sidebar_bg.content_margin_bottom = 6
 	var sidebar_panel: PanelContainer = get_node("HSplitContainer/Sidebar") as PanelContainer
 	sidebar_panel.add_theme_stylebox_override("panel", sidebar_bg)
@@ -80,20 +80,20 @@ func _ready() -> void:
 	hsplit.add_theme_constant_override("separation", 6)
 	var splitter_theme := Theme.new()
 	var grabber_bg := StyleBoxFlat.new()
-	grabber_bg.bg_color = Color("#198eff")
+	grabber_bg.bg_color = Global.BG_PRIMARY
 	grabber_bg.border_width_left = 1
 	grabber_bg.border_width_right = 1
-	grabber_bg.border_color = Color("#0066ff")
+	grabber_bg.border_color = Global.BG_DIVIDER
 	splitter_theme.set_stylebox("grabber", "HSplitContainer", grabber_bg)
 	splitter_theme.set_stylebox("grabber", "SplitContainer", grabber_bg)
 	hsplit.theme = splitter_theme
 
 	var root_theme := Theme.new()
 	var te_bg := StyleBoxFlat.new()
-	te_bg.bg_color = Color.WHITE
-	root_theme.set_color("font_color", "TextEdit", Color(0, 0, 0))
-	root_theme.set_color("font_placeholder_color", "TextEdit", Color(0, 0, 0))
-	root_theme.set_color("font_readonly_color", "TextEdit", Color(0, 0, 0))
+	te_bg.bg_color = Global.INPUT_BG
+	root_theme.set_color("font_color", "TextEdit", Global.TEXT_DARK)
+	root_theme.set_color("font_placeholder_color", "TextEdit", Global.TEXT_DARK)
+	root_theme.set_color("font_readonly_color", "TextEdit", Global.TEXT_DARK)
 	root_theme.set_stylebox("normal", "TextEdit", te_bg)
 	root_theme.set_stylebox("focus", "TextEdit", te_bg)
 	root_theme.set_stylebox("read_only", "TextEdit", te_bg)
@@ -168,15 +168,30 @@ func _build_sidebar() -> void:
 func _make_divider() -> ColorRect:
 	var sep := ColorRect.new()
 	sep.custom_minimum_size = Vector2(0, 1)
-	sep.color = Color("#0066ff")
+	sep.color = Global.BG_DIVIDER
 	sep.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	sep.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	return sep
 
+func _make_stylebox(bg: Color, border: Color, radius: int, mx: int, my: int) -> StyleBoxFlat:
+	var sb := StyleBoxFlat.new()
+	sb.bg_color = bg
+	sb.border_width_left = 1
+	sb.border_width_right = 1
+	sb.border_width_top = 1
+	sb.border_width_bottom = 1
+	sb.border_color = border
+	sb.set_corner_radius_all(radius)
+	sb.content_margin_left = mx
+	sb.content_margin_right = mx
+	sb.content_margin_top = my
+	sb.content_margin_bottom = my
+	return sb
+
 func _make_label(text: String, bold: bool = false) -> Label:
 	var l := Label.new()
 	l.text = text
-	l.add_theme_color_override("font_color", Color.WHITE)
+	l.add_theme_color_override("font_color", Global.TEXT_PRIMARY)
 	if bold:
 		l.add_theme_font_size_override("font_size", ThemeDB.fallback_font_size + 4)
 	return l
@@ -184,98 +199,32 @@ func _make_label(text: String, bold: bool = false) -> Label:
 func _make_white_button(text: String) -> Button:
 	var b := Button.new()
 	b.text = text
-	b.add_theme_color_override("font_color", Color.BLACK)
-	b.add_theme_color_override("font_hover_color", Color.BLACK)
-	b.add_theme_color_override("font_pressed_color", Color.BLACK)
-	b.add_theme_color_override("font_focus_color", Color.BLACK)
-	b.add_theme_color_override("font_hover_pressed_color", Color.BLACK)
-	var sb := StyleBoxFlat.new()
-	sb.bg_color = Color.WHITE
-	sb.border_width_left = 1
-	sb.border_width_right = 1
-	sb.border_width_top = 1
-	sb.border_width_bottom = 1
-	sb.border_color = Color.BLACK
-	sb.set_corner_radius_all(5)
-	sb.content_margin_left = 8
-	sb.content_margin_right = 8
-	sb.content_margin_top = 3
-	sb.content_margin_bottom = 3
+	b.add_theme_color_override("font_color", Global.TEXT_DARK)
+	b.add_theme_color_override("font_hover_color", Global.TEXT_DARK)
+	b.add_theme_color_override("font_pressed_color", Global.TEXT_DARK)
+	b.add_theme_color_override("font_focus_color", Global.TEXT_DARK)
+	b.add_theme_color_override("font_hover_pressed_color", Global.TEXT_DARK)
+	var sb := _make_stylebox(Global.BTN_WHITE_BG, Global.BORDER_INPUT, 5, 8, 3)
 	b.add_theme_stylebox_override("normal", sb)
-	var hover_sb := StyleBoxFlat.new()
-	hover_sb.bg_color = Color("#cccccc")
-	hover_sb.border_width_left = 1
-	hover_sb.border_width_right = 1
-	hover_sb.border_width_top = 1
-	hover_sb.border_width_bottom = 1
-	hover_sb.border_color = Color.BLACK
-	hover_sb.set_corner_radius_all(5)
-	hover_sb.content_margin_left = 8
-	hover_sb.content_margin_right = 8
-	hover_sb.content_margin_top = 3
-	hover_sb.content_margin_bottom = 3
+	var hover_sb := _make_stylebox(Global.BTN_WHITE_HOVER, Global.BORDER_INPUT, 5, 8, 3)
 	b.add_theme_stylebox_override("hover", hover_sb)
-	var pressed_sb := StyleBoxFlat.new()
-	pressed_sb.bg_color = Color("#b3b3b3")
-	pressed_sb.border_width_left = 1
-	pressed_sb.border_width_right = 1
-	pressed_sb.border_width_top = 1
-	pressed_sb.border_width_bottom = 1
-	pressed_sb.border_color = Color.BLACK
-	pressed_sb.set_corner_radius_all(5)
-	pressed_sb.content_margin_left = 8
-	pressed_sb.content_margin_right = 8
-	pressed_sb.content_margin_top = 3
-	pressed_sb.content_margin_bottom = 3
+	var pressed_sb := _make_stylebox(Global.BTN_WHITE_PRESSED, Global.BORDER_INPUT, 5, 8, 3)
 	b.add_theme_stylebox_override("pressed", pressed_sb)
 	return b
 
 func _make_red_button(text: String) -> Button:
 	var b := Button.new()
 	b.text = text
-	b.add_theme_color_override("font_color", Color.WHITE)
-	b.add_theme_color_override("font_hover_color", Color.WHITE)
-	b.add_theme_color_override("font_pressed_color", Color.WHITE)
-	b.add_theme_color_override("font_focus_color", Color.WHITE)
-	b.add_theme_color_override("font_hover_pressed_color", Color.WHITE)
-	var sb := StyleBoxFlat.new()
-	sb.bg_color = Color("#bc0000")
-	sb.border_width_left = 1
-	sb.border_width_right = 1
-	sb.border_width_top = 1
-	sb.border_width_bottom = 1
-	sb.border_color = Color.BLACK
-	sb.set_corner_radius_all(5)
-	sb.content_margin_left = 8
-	sb.content_margin_right = 8
-	sb.content_margin_top = 3
-	sb.content_margin_bottom = 3
+	b.add_theme_color_override("font_color", Global.TEXT_PRIMARY)
+	b.add_theme_color_override("font_hover_color", Global.TEXT_PRIMARY)
+	b.add_theme_color_override("font_pressed_color", Global.TEXT_PRIMARY)
+	b.add_theme_color_override("font_focus_color", Global.TEXT_PRIMARY)
+	b.add_theme_color_override("font_hover_pressed_color", Global.TEXT_PRIMARY)
+	var sb := _make_stylebox(Global.BTN_DANGER, Global.BORDER_INPUT, 5, 8, 3)
 	b.add_theme_stylebox_override("normal", sb)
-	var hover_sb := StyleBoxFlat.new()
-	hover_sb.bg_color = Color("#ff0000")
-	hover_sb.border_width_left = 1
-	hover_sb.border_width_right = 1
-	hover_sb.border_width_top = 1
-	hover_sb.border_width_bottom = 1
-	hover_sb.border_color = Color.BLACK
-	hover_sb.set_corner_radius_all(5)
-	hover_sb.content_margin_left = 8
-	hover_sb.content_margin_right = 8
-	hover_sb.content_margin_top = 3
-	hover_sb.content_margin_bottom = 3
+	var hover_sb := _make_stylebox(Global.BTN_DANGER_HOVER, Global.BORDER_INPUT, 5, 8, 3)
 	b.add_theme_stylebox_override("hover", hover_sb)
-	var pressed_sb := StyleBoxFlat.new()
-	pressed_sb.bg_color = Color("#e00000")
-	pressed_sb.border_width_left = 1
-	pressed_sb.border_width_right = 1
-	pressed_sb.border_width_top = 1
-	pressed_sb.border_width_bottom = 1
-	pressed_sb.border_color = Color.BLACK
-	pressed_sb.set_corner_radius_all(5)
-	pressed_sb.content_margin_left = 8
-	pressed_sb.content_margin_right = 8
-	pressed_sb.content_margin_top = 3
-	pressed_sb.content_margin_bottom = 3
+	var pressed_sb := _make_stylebox(Global.BTN_DANGER_PRESSED, Global.BORDER_INPUT, 5, 8, 3)
 	b.add_theme_stylebox_override("pressed", pressed_sb)
 	return b
 
@@ -283,28 +232,28 @@ func _style_dialog(dlg: AcceptDialog) -> void:
 	dlg.min_size = Vector2i(320, 0)
 
 	var panel := StyleBoxFlat.new()
-	panel.bg_color = Color.WHITE
+	panel.bg_color = Global.DIALOG_BG
 	panel.set_corner_radius_all(8)
 	dlg.add_theme_stylebox_override("panel", panel)
 
 	var dt := Theme.new()
-	dt.set_color("font_color", "Label", Color(0.15, 0.15, 0.15))
-	dt.set_constant("separation", "VBoxContainer", 16)
+	dt.set_color("font_color", "Label", Global.DIALOG_TEXT)
+	dt.set_constant("separation", "VBoxContainer", Global.DIALOG_SEPARATION)
 
 	var btn_sb := StyleBoxFlat.new()
-	btn_sb.bg_color = Color("#198eff")
+	btn_sb.bg_color = Color.WHITE
 	btn_sb.set_corner_radius_all(4)
 	btn_sb.content_margin_left = 20
 	btn_sb.content_margin_right = 20
 	btn_sb.content_margin_top = 6
 	btn_sb.content_margin_bottom = 6
 	dt.set_stylebox("normal", "Button", btn_sb)
-	dt.set_color("font_color", "Button", Color.WHITE)
-	dt.set_color("font_hover_color", "Button", Color.WHITE)
-	dt.set_color("font_pressed_color", "Button", Color.WHITE)
+	dt.set_color("font_color", "Button", Color(0, 0, 0))
+	dt.set_color("font_hover_color", "Button", Color(0, 0, 0))
+	dt.set_color("font_pressed_color", "Button", Color(0, 0, 0))
 
 	var btn_hover := StyleBoxFlat.new()
-	btn_hover.bg_color = Color("#1fa0ff")
+	btn_hover.bg_color = Color("#cccccc")
 	btn_hover.set_corner_radius_all(4)
 	btn_hover.content_margin_left = 20
 	btn_hover.content_margin_right = 20
@@ -313,7 +262,7 @@ func _style_dialog(dlg: AcceptDialog) -> void:
 	dt.set_stylebox("hover", "Button", btn_hover)
 
 	var btn_pressed := StyleBoxFlat.new()
-	btn_pressed.bg_color = Color("#0070cc")
+	btn_pressed.bg_color = Color("#b3b3b3")
 	btn_pressed.set_corner_radius_all(4)
 	btn_pressed.content_margin_left = 20
 	btn_pressed.content_margin_right = 20
@@ -337,74 +286,34 @@ func _show_confirm(message: String, on_yes: Callable) -> void:
 
 func _make_option_btn() -> OptionButton:
 	var ob := OptionButton.new()
-	ob.add_theme_color_override("font_color", Color.BLACK)
-	ob.add_theme_color_override("font_hover_color", Color.BLACK)
-	ob.add_theme_color_override("font_pressed_color", Color.BLACK)
-	ob.add_theme_color_override("font_focus_color", Color.BLACK)
-	ob.add_theme_color_override("font_hover_pressed_color", Color.BLACK)
+	ob.add_theme_color_override("font_color", Global.TEXT_DARK)
+	ob.add_theme_color_override("font_hover_color", Global.TEXT_DARK)
+	ob.add_theme_color_override("font_pressed_color", Global.TEXT_DARK)
+	ob.add_theme_color_override("font_focus_color", Global.TEXT_DARK)
+	ob.add_theme_color_override("font_hover_pressed_color", Global.TEXT_DARK)
 	var ob_theme := Theme.new()
 	for c in ["font_color", "font_hover_color", "font_pressed_color", "font_focus_color", "font_hover_pressed_color"]:
-		ob_theme.set_color(c, "OptionButton", Color.BLACK)
-		ob_theme.set_color(c, "Button", Color.BLACK)
-	ob_theme.set_color("font_color", "Label", Color.BLACK)
+		ob_theme.set_color(c, "OptionButton", Global.TEXT_DARK)
+		ob_theme.set_color(c, "Button", Global.TEXT_DARK)
+	ob_theme.set_color("font_color", "Label", Global.TEXT_DARK)
 	ob.theme = ob_theme
-	var sb := StyleBoxFlat.new()
-	sb.bg_color = Color.WHITE
-	sb.border_width_left = 1
-	sb.border_width_right = 1
-	sb.border_width_top = 1
-	sb.border_width_bottom = 1
-	sb.border_color = Color.BLACK
-	sb.set_corner_radius_all(5)
-	sb.content_margin_left = 6
-	sb.content_margin_right = 6
-	sb.content_margin_top = 2
-	sb.content_margin_bottom = 2
+	var sb := _make_stylebox(Global.INPUT_BG, Global.BORDER_INPUT, 5, 6, 2)
 	ob.add_theme_stylebox_override("normal", sb)
-	var hover_sb := StyleBoxFlat.new()
-	hover_sb.bg_color = Color(0.9, 0.9, 0.9)
-	hover_sb.border_width_left = 1
-	hover_sb.border_width_right = 1
-	hover_sb.border_width_top = 1
-	hover_sb.border_width_bottom = 1
-	hover_sb.border_color = Color.BLACK
-	hover_sb.set_corner_radius_all(5)
-	hover_sb.content_margin_left = 6
-	hover_sb.content_margin_right = 6
-	hover_sb.content_margin_top = 2
-	hover_sb.content_margin_bottom = 2
+	var hover_sb := _make_stylebox(Global.BTN_WHITE_HOVER, Global.BORDER_INPUT, 5, 6, 2)
 	ob.add_theme_stylebox_override("hover", hover_sb)
-	var pressed_sb := StyleBoxFlat.new()
-	pressed_sb.bg_color = Color(0.8, 0.8, 0.8)
-	pressed_sb.border_width_left = 1
-	pressed_sb.border_width_right = 1
-	pressed_sb.border_width_top = 1
-	pressed_sb.border_width_bottom = 1
-	pressed_sb.border_color = Color.BLACK
-	pressed_sb.set_corner_radius_all(5)
-	pressed_sb.content_margin_left = 6
-	pressed_sb.content_margin_right = 6
-	pressed_sb.content_margin_top = 2
-	pressed_sb.content_margin_bottom = 2
+	var pressed_sb := _make_stylebox(Global.BTN_WHITE_PRESSED, Global.BORDER_INPUT, 5, 6, 2)
 	ob.add_theme_stylebox_override("pressed", pressed_sb)
 	ob.add_theme_font_size_override("font_size", 12)
 
 	var popup := ob.get_popup()
 	var popup_theme := Theme.new()
-	var popup_panel := StyleBoxFlat.new()
-	popup_panel.bg_color = Color.WHITE
-	popup_panel.border_width_left = 1
-	popup_panel.border_width_right = 1
-	popup_panel.border_width_top = 1
-	popup_panel.border_width_bottom = 1
-	popup_panel.border_color = Color.BLACK
-	popup_panel.set_corner_radius_all(4)
+	var popup_panel := _make_stylebox(Global.INPUT_BG, Global.BORDER_INPUT, 4, 0, 0)
 	popup_theme.set_stylebox("panel", "PopupMenu", popup_panel)
 	var popup_hover := StyleBoxFlat.new()
-	popup_hover.bg_color = Color(0.9, 0.9, 0.9)
+	popup_hover.bg_color = Global.BTN_WHITE_HOVER
 	popup_theme.set_stylebox("hover", "PopupMenu", popup_hover)
-	popup_theme.set_color("font_color", "PopupMenu", Color.BLACK)
-	popup_theme.set_color("font_hover_color", "PopupMenu", Color.BLACK)
+	popup_theme.set_color("font_color", "PopupMenu", Global.TEXT_DARK)
+	popup_theme.set_color("font_hover_color", "PopupMenu", Global.TEXT_DARK)
 	popup.theme = popup_theme
 	return ob
 
@@ -529,50 +438,17 @@ func _make_expand_toggle() -> Button:
 	b.custom_minimum_size = Vector2(18, 18)
 	b.size_flags_horizontal = 0
 	b.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-	b.add_theme_color_override("font_color", Color.WHITE)
-	b.add_theme_color_override("font_hover_color", Color.WHITE)
-	b.add_theme_color_override("font_pressed_color", Color.WHITE)
-	b.add_theme_color_override("font_focus_color", Color.WHITE)
-	b.add_theme_color_override("font_hover_pressed_color", Color.WHITE)
+	b.add_theme_color_override("font_color", Global.TEXT_PRIMARY)
+	b.add_theme_color_override("font_hover_color", Global.TEXT_PRIMARY)
+	b.add_theme_color_override("font_pressed_color", Global.TEXT_PRIMARY)
+	b.add_theme_color_override("font_focus_color", Global.TEXT_PRIMARY)
+	b.add_theme_color_override("font_hover_pressed_color", Global.TEXT_PRIMARY)
 	b.add_theme_font_size_override("font_size", ThemeDB.fallback_font_size - 2)
-	var sb := StyleBoxFlat.new()
-	sb.bg_color = Color("#00a5ff")
-	sb.border_width_left = 1
-	sb.border_width_right = 1
-	sb.border_width_top = 1
-	sb.border_width_bottom = 1
-	sb.border_color = Color("#0081ff")
-	sb.set_corner_radius_all(4)
-	sb.content_margin_left = 2
-	sb.content_margin_right = 2
-	sb.content_margin_top = 1
-	sb.content_margin_bottom = 1
+	var sb := _make_stylebox(Global.BG_TOGGLE, Global.BORDER_ACCENT, 4, 2, 1)
 	b.add_theme_stylebox_override("normal", sb)
-	var hover_sb := StyleBoxFlat.new()
-	hover_sb.bg_color = Color("#00bfff")
-	hover_sb.border_width_left = 1
-	hover_sb.border_width_right = 1
-	hover_sb.border_width_top = 1
-	hover_sb.border_width_bottom = 1
-	hover_sb.border_color = Color("#0081ff")
-	hover_sb.set_corner_radius_all(4)
-	hover_sb.content_margin_left = 2
-	hover_sb.content_margin_right = 2
-	hover_sb.content_margin_top = 1
-	hover_sb.content_margin_bottom = 1
+	var hover_sb := _make_stylebox(Global.BG_TOGGLE_HOVER, Global.BORDER_ACCENT, 4, 2, 1)
 	b.add_theme_stylebox_override("hover", hover_sb)
-	var pressed_sb := StyleBoxFlat.new()
-	pressed_sb.bg_color = Color("#0090d0")
-	pressed_sb.border_width_left = 1
-	pressed_sb.border_width_right = 1
-	pressed_sb.border_width_top = 1
-	pressed_sb.border_width_bottom = 1
-	pressed_sb.border_color = Color("#0081ff")
-	pressed_sb.set_corner_radius_all(4)
-	pressed_sb.content_margin_left = 2
-	pressed_sb.content_margin_right = 2
-	pressed_sb.content_margin_top = 1
-	pressed_sb.content_margin_bottom = 1
+	var pressed_sb := _make_stylebox(Global.BG_TOGGLE_PRESSED, Global.BORDER_ACCENT, 4, 2, 1)
 	b.add_theme_stylebox_override("pressed", pressed_sb)
 	return b
 
@@ -581,7 +457,7 @@ func _render_cube_entry(cube: Dictionary) -> void:
 	entry.add_theme_constant_override("separation", 0)
 
 	var entry_bg := StyleBoxFlat.new()
-	entry_bg.bg_color = Color("#00b7ff")
+	entry_bg.bg_color = Global.BG_SURFACE_LIGHT
 	entry.add_theme_stylebox_override("panel", entry_bg)
 
 	var header := HBoxContainer.new()
@@ -592,7 +468,7 @@ func _render_cube_entry(cube: Dictionary) -> void:
 
 	var label := Label.new()
 	label.name = "CubeLabel"
-	label.add_theme_color_override("font_color", Color.WHITE)
+	label.add_theme_color_override("font_color", Global.TEXT_PRIMARY)
 	label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	header.add_child(label)
 
@@ -673,9 +549,9 @@ func _make_fieldset(title: String) -> VBoxContainer:
 	var fs := VBoxContainer.new()
 	var title_lbl := Label.new()
 	title_lbl.text = title
-	title_lbl.add_theme_color_override("font_color", Color.WHITE)
+	title_lbl.add_theme_color_override("font_color", Global.TEXT_PRIMARY)
 	title_lbl.add_theme_font_size_override("font_size", ThemeDB.fallback_font_size + 1)
-	title_lbl.add_theme_color_override("font_outline_color", Color.WHITE)
+	title_lbl.add_theme_color_override("font_outline_color", Global.TEXT_PRIMARY)
 	fs.add_child(title_lbl)
 	fs.add_theme_constant_override("separation", 2)
 	return fs
@@ -686,7 +562,7 @@ func _make_configurator(cube: Dictionary, label: Label) -> VBoxContainer:
 
 	var pos_title := Label.new()
 	pos_title.text = tr("Position")
-	pos_title.add_theme_color_override("font_color", Color.WHITE)
+	pos_title.add_theme_color_override("font_color", Global.TEXT_PRIMARY)
 	pos_title.add_theme_font_size_override("font_size", ThemeDB.fallback_font_size + 1)
 	config.add_child(pos_title)
 
@@ -713,7 +589,7 @@ func _make_configurator(cube: Dictionary, label: Label) -> VBoxContainer:
 
 	var scale_title := Label.new()
 	scale_title.text = tr("Scale")
-	scale_title.add_theme_color_override("font_color", Color.WHITE)
+	scale_title.add_theme_color_override("font_color", Global.TEXT_PRIMARY)
 	scale_title.add_theme_font_size_override("font_size", ThemeDB.fallback_font_size + 1)
 	config.add_child(scale_title)
 
@@ -752,7 +628,7 @@ func _make_spin_field(display_name: String, initial_value: float, on_change: Cal
 	hb.add_theme_constant_override("separation", 3)
 	var lbl := Label.new()
 	lbl.text = display_name
-	lbl.add_theme_color_override("font_color", Color.WHITE)
+	lbl.add_theme_color_override("font_color", Global.TEXT_PRIMARY)
 	lbl.add_theme_font_size_override("font_size", ThemeDB.fallback_font_size - 3)
 	hb.add_child(lbl)
 
@@ -765,13 +641,13 @@ func _make_spin_field(display_name: String, initial_value: float, on_change: Cal
 	sp.custom_minimum_size = Vector2(55, 0)
 	sp.add_theme_font_size_override("font_size", ThemeDB.fallback_font_size - 3)
 	var sp_bg := StyleBoxFlat.new()
-	sp_bg.bg_color = Color.WHITE
+	sp_bg.bg_color = Global.INPUT_BG
 	sp_bg.content_margin_left = 3
 	sp_bg.content_margin_right = 3
 	var le := sp.get_line_edit()
 	le.add_theme_stylebox_override("normal", sp_bg)
 	le.add_theme_stylebox_override("focus", sp_bg)
-	le.add_theme_color_override("font_color", Color(0, 0, 0))
+	le.add_theme_color_override("font_color", Global.TEXT_DARK)
 	le.add_theme_font_size_override("font_size", ThemeDB.fallback_font_size - 3)
 	hb.add_child(sp)
 	return hb
@@ -808,18 +684,18 @@ func _build_textures_section() -> void:
 		var row := HBoxContainer.new()
 		row.add_theme_constant_override("separation", 5)
 		var row_bg := StyleBoxFlat.new()
-		row_bg.bg_color = Color("#009cff")
+		row_bg.bg_color = Global.BG_SURFACE
 		row.add_theme_stylebox_override("panel", row_bg)
 
 		var des := Label.new()
 		des.text = label
-		des.add_theme_color_override("font_color", Color.WHITE)
+		des.add_theme_color_override("font_color", Global.TEXT_PRIMARY)
 		des.custom_minimum_size = Vector2(100, 0)
 		row.add_child(des)
 
 		var fn_lbl := Label.new()
 		fn_lbl.name = "filename_" + side
-		fn_lbl.add_theme_color_override("font_color", Color.WHITE)
+		fn_lbl.add_theme_color_override("font_color", Global.TEXT_PRIMARY)
 		fn_lbl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		row.add_child(fn_lbl)
 
@@ -828,11 +704,11 @@ func _build_textures_section() -> void:
 		remove_btn.flat = true
 		remove_btn.modulate = Color.TRANSPARENT
 		remove_btn.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		remove_btn.add_theme_color_override("font_color", Color("#bc0000"))
-		remove_btn.add_theme_color_override("font_hover_color", Color("#e00000"))
-		remove_btn.add_theme_color_override("font_pressed_color", Color("#e00000"))
-		remove_btn.add_theme_color_override("font_focus_color", Color("#bc0000"))
-		remove_btn.add_theme_color_override("font_hover_pressed_color", Color("#e00000"))
+		remove_btn.add_theme_color_override("font_color", Global.BTN_DANGER)
+		remove_btn.add_theme_color_override("font_hover_color", Global.BTN_DANGER_PRESSED)
+		remove_btn.add_theme_color_override("font_pressed_color", Global.BTN_DANGER_PRESSED)
+		remove_btn.add_theme_color_override("font_focus_color", Global.BTN_DANGER)
+		remove_btn.add_theme_color_override("font_hover_pressed_color", Global.BTN_DANGER_PRESSED)
 		remove_btn.add_theme_font_size_override("font_size", ThemeDB.fallback_font_size - 1)
 		texture_remove_btns[side] = remove_btn
 		row.add_child(remove_btn)
@@ -861,6 +737,7 @@ func _open_texture_picker(side: String) -> void:
 	fd.file_mode = FileDialog.FILE_MODE_OPEN_FILE
 	fd.add_filter("*.png, *.jpg, *.jpeg", "Images")
 	fd.access = FileDialog.ACCESS_FILESYSTEM
+	fd.use_native_dialog = true
 	file_dialogs[side] = fd
 	fd.file_selected.connect(func(path: String, s := side): _on_texture_selected(s, path))
 	add_child(fd)
@@ -880,9 +757,10 @@ func _on_texture_selected(side: String, path: String) -> void:
 func _apply_texture(side: String, path: String) -> void:
 	var surface_idx = SIDE_SURFACE.get(side, 0) as int
 	var mat = Global.face_materials[surface_idx]
-	var tex := load(path) as Texture2D
-	if not tex:
+	var img := Image.new()
+	if img.load(path) != OK:
 		return
+	var tex := ImageTexture.create_from_image(img)
 	mat.albedo_texture = tex
 	mat.albedo_color = Color.WHITE
 	var fn: String = path.get_file()
@@ -918,6 +796,7 @@ func _on_set_default_texture() -> void:
 	fd.file_mode = FileDialog.FILE_MODE_OPEN_FILE
 	fd.add_filter("*.png, *.jpg, *.jpeg", "Images")
 	fd.access = FileDialog.ACCESS_FILESYSTEM
+	fd.use_native_dialog = true
 	file_dialogs[key] = fd
 	fd.file_selected.connect(func(path: String):
 		for side in TILE_ORDER:
@@ -949,7 +828,7 @@ func _build_export_section() -> void:
 	export_code.editable = false
 	export_code.syntax_highlighter = null
 	var export_bg := StyleBoxFlat.new()
-	export_bg.bg_color = Color.WHITE
+	export_bg.bg_color = Global.INPUT_BG
 	export_bg.content_margin_left = 8
 	export_bg.content_margin_right = 30
 	export_bg.content_margin_top = 4
@@ -957,33 +836,22 @@ func _build_export_section() -> void:
 	export_code.add_theme_stylebox_override("normal", export_bg)
 	export_code.add_theme_stylebox_override("focus", export_bg)
 	export_code.add_theme_stylebox_override("read_only", export_bg)
-	export_code.add_theme_color_override("font_color", Color(0, 0, 0))
-	export_code.add_theme_color_override("font_readonly_color", Color(0, 0, 0))
+	export_code.add_theme_color_override("font_color", Global.TEXT_DARK)
+	export_code.add_theme_color_override("font_readonly_color", Global.TEXT_DARK)
 	export_container.add_child(export_code)
 	export_code.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 
 	var copy_btn := Button.new()
 	copy_btn.text = "⎘"
 	copy_btn.tooltip_text = tr("Copy to clipboard")
-	var copy_bg := StyleBoxFlat.new()
-	copy_bg.bg_color = Color("#009cff")
-	copy_bg.border_width_left = 1
-	copy_bg.border_width_right = 1
-	copy_bg.border_width_top = 1
-	copy_bg.border_width_bottom = 1
-	copy_bg.border_color = Color("#0081ff")
-	copy_bg.set_corner_radius_all(3)
-	copy_bg.content_margin_left = 4
-	copy_bg.content_margin_right = 4
-	copy_bg.content_margin_top = 2
-	copy_bg.content_margin_bottom = 2
+	var copy_bg := _make_stylebox(Global.BG_SURFACE, Global.BORDER_ACCENT, 3, 4, 2)
 	copy_btn.add_theme_stylebox_override("normal", copy_bg)
 	var copy_hover := copy_bg.duplicate() as StyleBoxFlat
-	copy_hover.bg_color = Color("#00b7ff")
+	copy_hover.bg_color = Global.BG_SURFACE_LIGHT
 	copy_btn.add_theme_stylebox_override("hover", copy_hover)
-	copy_btn.add_theme_color_override("font_color", Color.WHITE)
-	copy_btn.add_theme_color_override("font_hover_color", Color.WHITE)
-	copy_btn.add_theme_color_override("font_pressed_color", Color.WHITE)
+	copy_btn.add_theme_color_override("font_color", Global.TEXT_PRIMARY)
+	copy_btn.add_theme_color_override("font_hover_color", Global.TEXT_PRIMARY)
+	copy_btn.add_theme_color_override("font_pressed_color", Global.TEXT_PRIMARY)
 	copy_btn.add_theme_font_size_override("font_size", 14)
 	copy_btn.custom_minimum_size = Vector2(26, 22)
 	copy_btn.pressed.connect(_on_copy_export)
@@ -1002,39 +870,17 @@ func _on_export() -> void:
 func _on_copy_export() -> void:
 	DisplayServer.clipboard_set(export_code.text)
 	export_copy_btn.text = "✓"
-	var copy_bg := StyleBoxFlat.new()
-	copy_bg.bg_color = Color("#28a745")
-	copy_bg.border_width_left = 1
-	copy_bg.border_width_right = 1
-	copy_bg.border_width_top = 1
-	copy_bg.border_width_bottom = 1
-	copy_bg.border_color = Color("#1e7e34")
-	copy_bg.set_corner_radius_all(3)
-	copy_bg.content_margin_left = 4
-	copy_bg.content_margin_right = 4
-	copy_bg.content_margin_top = 2
-	copy_bg.content_margin_bottom = 2
+	var copy_bg := _make_stylebox(Global.SUCCESS, Global.SUCCESS_BORDER, 3, 4, 2)
 	export_copy_btn.add_theme_stylebox_override("normal", copy_bg)
 	export_copy_btn.add_theme_stylebox_override("hover", copy_bg)
 	var tw := create_tween()
 	tw.tween_interval(1.2)
 	tw.tween_callback(func():
 		export_copy_btn.text = "⎘"
-		var restore_bg := StyleBoxFlat.new()
-		restore_bg.bg_color = Color("#009cff")
-		restore_bg.border_width_left = 1
-		restore_bg.border_width_right = 1
-		restore_bg.border_width_top = 1
-		restore_bg.border_width_bottom = 1
-		restore_bg.border_color = Color("#0081ff")
-		restore_bg.set_corner_radius_all(3)
-		restore_bg.content_margin_left = 4
-		restore_bg.content_margin_right = 4
-		restore_bg.content_margin_top = 2
-		restore_bg.content_margin_bottom = 2
+		var restore_bg := _make_stylebox(Global.BG_SURFACE, Global.BORDER_ACCENT, 3, 4, 2)
 		export_copy_btn.add_theme_stylebox_override("normal", restore_bg)
 		var restore_hover := restore_bg.duplicate() as StyleBoxFlat
-		restore_hover.bg_color = Color("#00b7ff")
+		restore_hover.bg_color = Global.BG_SURFACE_LIGHT
 		export_copy_btn.add_theme_stylebox_override("hover", restore_hover)
 	)
 
@@ -1119,15 +965,15 @@ func _build_import_section() -> void:
 	import_text.placeholder_text = tr("Paste node box code here and press import!")
 	import_text.custom_minimum_size = Vector2(0, 100)
 	var import_bg := StyleBoxFlat.new()
-	import_bg.bg_color = Color.WHITE
+	import_bg.bg_color = Global.INPUT_BG
 	import_bg.content_margin_left = 8
 	import_bg.content_margin_right = 8
 	import_bg.content_margin_top = 4
 	import_bg.content_margin_bottom = 4
 	import_text.add_theme_stylebox_override("normal", import_bg)
 	import_text.add_theme_stylebox_override("focus", import_bg)
-	import_text.add_theme_color_override("font_color", Color(0, 0, 0))
-	import_text.add_theme_color_override("font_placeholder_color", Color(0, 0, 0))
+	import_text.add_theme_color_override("font_color", Global.TEXT_DARK)
+	import_text.add_theme_color_override("font_placeholder_color", Global.TEXT_DARK)
 	vbox.add_child(import_text)
 
 func _build_footer() -> void:
@@ -1170,79 +1016,17 @@ func _build_footer() -> void:
 
 	var lang_selector_hb := HBoxContainer.new()
 	lang_selector_hb.alignment = 1
-	_lang_selector = OptionButton.new()
+	_lang_selector = _make_option_btn()
 	_lang_selector.add_item("English")
 	_lang_selector.add_item("Español")
 	_lang_selector.add_item("Deutsch")
 	_lang_selector.add_item("Français")
-	_lang_selector.add_theme_color_override("font_color", Color.BLACK)
-	_lang_selector.add_theme_color_override("font_hover_color", Color.BLACK)
-	_lang_selector.add_theme_color_override("font_pressed_color", Color.BLACK)
-	_lang_selector.add_theme_color_override("font_focus_color", Color.BLACK)
-	_lang_selector.add_theme_color_override("font_hover_pressed_color", Color.BLACK)
-	var lang_ob_theme := Theme.new()
-	for c in ["font_color", "font_hover_color", "font_pressed_color", "font_focus_color", "font_hover_pressed_color"]:
-		lang_ob_theme.set_color(c, "OptionButton", Color.BLACK)
-		lang_ob_theme.set_color(c, "Button", Color.BLACK)
-	_lang_selector.theme = lang_ob_theme
-	var lang_sb := StyleBoxFlat.new()
-	lang_sb.bg_color = Color.WHITE
-	lang_sb.border_width_left = 1
-	lang_sb.border_width_right = 1
-	lang_sb.border_width_top = 1
-	lang_sb.border_width_bottom = 1
-	lang_sb.border_color = Color.BLACK
-	lang_sb.set_corner_radius_all(5)
-	lang_sb.content_margin_left = 10
-	lang_sb.content_margin_right = 10
-	lang_sb.content_margin_top = 4
-	lang_sb.content_margin_bottom = 4
+	var lang_sb := _make_stylebox(Global.INPUT_BG, Global.BORDER_INPUT, 5, 10, 4)
 	_lang_selector.add_theme_stylebox_override("normal", lang_sb)
-	var lang_hover_sb := StyleBoxFlat.new()
-	lang_hover_sb.bg_color = Color(0.9, 0.9, 0.9)
-	lang_hover_sb.border_width_left = 1
-	lang_hover_sb.border_width_right = 1
-	lang_hover_sb.border_width_top = 1
-	lang_hover_sb.border_width_bottom = 1
-	lang_hover_sb.border_color = Color.BLACK
-	lang_hover_sb.set_corner_radius_all(5)
-	lang_hover_sb.content_margin_left = 10
-	lang_hover_sb.content_margin_right = 10
-	lang_hover_sb.content_margin_top = 4
-	lang_hover_sb.content_margin_bottom = 4
+	var lang_hover_sb := _make_stylebox(Global.BTN_WHITE_HOVER, Global.BORDER_INPUT, 5, 10, 4)
 	_lang_selector.add_theme_stylebox_override("hover", lang_hover_sb)
-	var lang_pressed_sb := StyleBoxFlat.new()
-	lang_pressed_sb.bg_color = Color(0.8, 0.8, 0.8)
-	lang_pressed_sb.border_width_left = 1
-	lang_pressed_sb.border_width_right = 1
-	lang_pressed_sb.border_width_top = 1
-	lang_pressed_sb.border_width_bottom = 1
-	lang_pressed_sb.border_color = Color.BLACK
-	lang_pressed_sb.set_corner_radius_all(5)
-	lang_pressed_sb.content_margin_left = 10
-	lang_pressed_sb.content_margin_right = 10
-	lang_pressed_sb.content_margin_top = 4
-	lang_pressed_sb.content_margin_bottom = 4
+	var lang_pressed_sb := _make_stylebox(Global.BTN_WHITE_PRESSED, Global.BORDER_INPUT, 5, 10, 4)
 	_lang_selector.add_theme_stylebox_override("pressed", lang_pressed_sb)
-	_lang_selector.add_theme_font_size_override("font_size", 12)
-
-	var lang_popup := _lang_selector.get_popup()
-	var lang_pt := Theme.new()
-	var lang_popup_panel := StyleBoxFlat.new()
-	lang_popup_panel.bg_color = Color.WHITE
-	lang_popup_panel.border_width_left = 1
-	lang_popup_panel.border_width_right = 1
-	lang_popup_panel.border_width_top = 1
-	lang_popup_panel.border_width_bottom = 1
-	lang_popup_panel.border_color = Color.BLACK
-	lang_popup_panel.set_corner_radius_all(4)
-	lang_pt.set_stylebox("panel", "PopupMenu", lang_popup_panel)
-	var lang_popup_hover := StyleBoxFlat.new()
-	lang_popup_hover.bg_color = Color(0.9, 0.9, 0.9)
-	lang_pt.set_stylebox("hover", "PopupMenu", lang_popup_hover)
-	lang_pt.set_color("font_color", "PopupMenu", Color.BLACK)
-	lang_pt.set_color("font_hover_color", "PopupMenu", Color.BLACK)
-	lang_popup.theme = lang_pt
 
 	_lang_selector.item_selected.connect(_on_lang_selected)
 	lang_selector_hb.add_child(_lang_selector)
@@ -1261,7 +1045,7 @@ func _build_footer() -> void:
 
 	var attribution := Label.new()
 	attribution.text = tr("Luanti logo by erle, licensed under CC BY-SA 3.0")
-	attribution.add_theme_color_override("font_color", Color(1, 1, 1, 0.8))
+	attribution.add_theme_color_override("font_color", Global.TEXT_SECONDARY)
 	attribution.add_theme_font_size_override("font_size", ThemeDB.fallback_font_size - 4)
 	attribution.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	var attribution_margin := MarginContainer.new()
@@ -1398,19 +1182,20 @@ func _preprocess_math(code: String) -> String:
 func _build_viewport_hint() -> void:
 	_viewport_hint_label = Label.new()
 	_viewport_hint_label.text = tr("Controls: +/- zoom | Arrow keys or WASD to orbit | Click viewport to focus")
-	_viewport_hint_label.add_theme_color_override("font_color", Color.WHITE)
+	_viewport_hint_label.add_theme_color_override("font_color", Global.TEXT_PRIMARY)
 	_viewport_hint_label.add_theme_font_size_override("font_size", 14)
 	_viewport_hint_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	var hint_container := PanelContainer.new()
 	var sb := StyleBoxFlat.new()
-	sb.bg_color = Color(0.2, 0.2, 0.2, 0.85)
+	sb.bg_color = Global.HINT_BG
 	sb.set_corner_radius_all(4)
-	hint_container.add_theme_stylebox_override("panel", sb)
-	hint_container.add_child(_viewport_hint_label)
-	hint_container.custom_minimum_size = Vector2(0, 28)
+	sb.content_margin_left = 4
+	sb.content_margin_right = 4
+	sb.content_margin_top = 2
+	sb.content_margin_bottom = 2
+	_viewport_hint_label.add_theme_stylebox_override("normal", sb)
+	_viewport_hint_label.set_anchors_and_offsets_preset(Control.PRESET_CENTER_BOTTOM, Control.PRESET_MODE_MINSIZE, 0)
 	var vp_container: SubViewportContainer = get_node("HSplitContainer/SubViewportContainer") as SubViewportContainer
-	vp_container.add_child(hint_container)
-	hint_container.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_WIDE, Control.PRESET_MODE_MINSIZE, 4)
+	vp_container.add_child(_viewport_hint_label)
 
 func _on_lang_selected(index: int) -> void:
 	var locale_map := ["en", "es", "de", "fr"]
@@ -1454,7 +1239,7 @@ func _rebuild_ui() -> void:
 				fn_label.text = mat.albedo_texture.resource_path.get_file()
 		if side in texture_remove_btns:
 			var btn: Button = texture_remove_btns[side]
-			btn.modulate = Color.WHITE if mat.albedo_texture else Color.TRANSPARENT
+			btn.modulate = Global.TEXT_PRIMARY if mat.albedo_texture else Color.TRANSPARENT
 			btn.mouse_filter = Control.MOUSE_FILTER_STOP if mat.albedo_texture else Control.MOUSE_FILTER_IGNORE
 
 	for i in type_option.item_count:
