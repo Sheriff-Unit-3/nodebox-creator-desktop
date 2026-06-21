@@ -64,9 +64,11 @@ func _ready() -> void:
 	var te_bg := StyleBoxFlat.new()
 	te_bg.bg_color = Color.WHITE
 	root_theme.set_color("font_color", "TextEdit", Color(0, 0, 0))
-	root_theme.set_color("placeholder_color", "TextEdit", Color(0, 0, 0, 0.35))
+	root_theme.set_color("font_placeholder_color", "TextEdit", Color(0, 0, 0))
+	root_theme.set_color("font_readonly_color", "TextEdit", Color(0, 0, 0))
 	root_theme.set_stylebox("normal", "TextEdit", te_bg)
 	root_theme.set_stylebox("focus", "TextEdit", te_bg)
+	root_theme.set_stylebox("read_only", "TextEdit", te_bg)
 	theme = root_theme
 
 	_create_grid_and_axes()
@@ -662,6 +664,13 @@ func _build_export_section() -> void:
 	export_code.editable = false
 	export_code.custom_minimum_size = Vector2(0, 100)
 	export_code.syntax_highlighter = null
+	var export_bg := StyleBoxFlat.new()
+	export_bg.bg_color = Color.WHITE
+	export_code.add_theme_stylebox_override("normal", export_bg)
+	export_code.add_theme_stylebox_override("focus", export_bg)
+	export_code.add_theme_stylebox_override("read_only", export_bg)
+	export_code.add_theme_color_override("font_color", Color(0, 0, 0))
+	export_code.add_theme_color_override("font_readonly_color", Color(0, 0, 0))
 	export_container.add_child(export_code)
 
 	var copy_btn := _make_white_button(tr("Copy"))
@@ -756,6 +765,12 @@ func _build_import_section() -> void:
 	import_text = TextEdit.new()
 	import_text.placeholder_text = tr("Paste node box code here and press import!")
 	import_text.custom_minimum_size = Vector2(0, 100)
+	var import_bg := StyleBoxFlat.new()
+	import_bg.bg_color = Color.WHITE
+	import_text.add_theme_stylebox_override("normal", import_bg)
+	import_text.add_theme_stylebox_override("focus", import_bg)
+	import_text.add_theme_color_override("font_color", Color(0, 0, 0))
+	import_text.add_theme_color_override("font_placeholder_color", Color(0, 0, 0))
 	vbox.add_child(import_text)
 
 func _build_footer() -> void:
