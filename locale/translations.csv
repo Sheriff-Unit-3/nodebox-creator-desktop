@@ -1,0 +1,28 @@
+keys,en,es,de,fr
+Cubes,Cubes,Cubos,Würfel,Cubes
+Textures,Textures,Texturas,Texturen,Textures
+Export Node Box,Export Node Box,Exportar Nodebox,Nodebox exportieren,Exporter la Node Box
+Import Node Box,Import Node Box,Importar Nodebox,Nodebox importieren,Importer la Node Box
+New Cube,New Cube,Cubo nuevo,Neuer Würfel,Nouveau cube
+Remove,Remove,Eliminar,Entfernen,Supprimer
+Export,Export,Exportar,Nodebox exportieren,Exporter
+Copy,Copy,Copiar al portapapeles,In die Zwischenablage kopieren,Copier
+Import,Import,Importar,Nodebox importieren,Importer
+Set Default,Set Default,Establecer valores predeterminados,Standard setzen,Définir par défaut
+Clear All,Clear All,Borrar todo,Alle löschen,Tout effacer
+Top (+Y),Top (+Y),Arriba (+Y),Oben (+Y),Haut (+Y)
+Bottom (-Y),Bottom (-Y),Abajo (-Y),Unten (-Y),Bas (-Y)
+Right (+X),Right (+X),Derecha (+X),Rechts (+X),Droite (+X)
+Left (-X),Left (-X),Izquierda (-X),Links (-X),Gauche (-X)
+Back (+Z),Back (+Z),Atrás (+Z),Hinten (+Z),Arrière (+Z)
+Front (-Z),Front (-Z),De frente (-Z),Vorne (-Z),Avant (-Z)
+Position,Position,Posición,Position,Position
+Scale,Scale,Escala,Größe,Échelle
+Controls: +/- zoom | Arrow keys or WASD to orbit | Click viewport to focus,Controls: +/- zoom | Arrow keys or WASD to orbit | Click viewport to focus,Manejo: +/- para ampliar o reducir | Teclas de flecha o WASD para desplazarse | Haz clic en el área de visualización para enfocar,Bedienung: +/- zoomen | Pfeiltasten oder WASD zum bewegen | Anzeigefläche zum fokussieren anklicken,Contrôles : +/- zoom | Flèches ou ZQSD pour orbiter | Cliquez sur la vue pour focus
+Paste node box code here and press import!,Paste node box code here and press import!,¡Pega aquí el código del nodo y pulsa «Importar»!,Nodebox-Code zum importieren hier einfügen!,Collez le code de la node box ici et appuyez sur Importer !
+This will clear all existing cubes. Continue?,This will clear all existing cubes. Continue?,Esto borrará todos los cubos existentes. ¿Desea continuar?,Dies wird alle bestehenden Würfel löschen. Fortsetzen?,Cela effacera tous les cubes existants. Continuer ?
+Yes,Yes,Sí,Ja,Oui
+No,No,No,Nein,Non
+Wallmounted nodeboxes can only have 1 cube per direction,Wallmounted nodeboxes can only have 1 cube per direction,Los nodeboxes montados en paredes solo pueden tener 1 cubo por dirección,Wandmontierte Nodeboxen können nur 1 Würfel pro Richtung haben,Les nodeboxes murales ne peuvent avoir qu'un seul cube par direction
+Are you sure that you want to leave?,Are you sure that you want to leave?,¿Estás seguro de que quieres salir?,Sicher, dass du diese Seite verlassen willst?,Êtes-vous sûr de vouloir quitter ?
+Luanti logo by erle, licensed under CC BY-SA 3.0,Luanti logo by erle, licensed under CC BY-SA 3.0,Logotipo de Luanti, diseñado por erle, con licencia CC BY-SA 3.0,Luanti-Logo von erle, lizensiert unter CC BY-SA 3.0,Logo Luanti par erle, sous licence CC BY-SA 3.0

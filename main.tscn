@@ -1,33 +1,80 @@
 [gd_scene format=3 uid="uid://brxnvh2yb8ah8"]
 
-[node name="Control" type="Control" unique_id=236737691]
+[ext_resource type="Script" uid="uid://brrpkkefwrxs2" path="res://src/CameraController.gd" id="1"]
+[ext_resource type="Script" uid="uid://dmvdp3itie0y1" path="res://src/ViewportFocus.gd" id="2"]
+[ext_resource type="Script" uid="uid://bte36gm0ecdnh" path="res://src/main.gd" id="3"]
+[ext_resource type="Script" uid="uid://dsnctsa23lchx" path="res://src/CubeManager.gd" id="4"]
+
+[sub_resource type="Environment" id="Environment_ol8wa"]
+background_mode = 1
+background_color = Color(0.6, 0.8078, 1, 1)
+ambient_light_color = Color(0.5, 0.5, 0.5, 1)
+
+[node name="Control" type="Control" unique_id=1142479625]
 layout_mode = 3
-anchors_preset = 0
-offset_right = 40.0
-offset_bottom = 40.0
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("3")
 
-[node name="HSplitContainer" type="HSplitContainer" parent="." unique_id=381296256]
-layout_mode = 0
-offset_right = 40.0
-offset_bottom = 40.0
+[node name="CubeManager" type="Node" parent="." unique_id=1106416642]
+script = ExtResource("4")
 
-[node name="SubViewportContainer" type="SubViewportContainer" parent="HSplitContainer" unique_id=1981920690]
-layout_direction = 4
+[node name="HSplitContainer" type="HSplitContainer" parent="." unique_id=2004038695]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+split_offset = -250
+
+[node name="SubViewportContainer" type="SubViewportContainer" parent="HSplitContainer" unique_id=382661326]
 layout_mode = 2
+size_flags_horizontal = 3
+size_flags_stretch_ratio = 3.0
+stretch = true
+script = ExtResource("2")
 
-[node name="SubViewport" type="SubViewport" parent="HSplitContainer/SubViewportContainer" unique_id=223874310]
+[node name="SubViewport" type="SubViewport" parent="HSplitContainer/SubViewportContainer" unique_id=291048047]
+handle_input_locally = true
+size = Vector2i(1140, 648)
+render_target_update_mode = 4
 
-[node name="WorldEnvironment" type="WorldEnvironment" parent="HSplitContainer/SubViewportContainer/SubViewport" unique_id=278062842]
+[node name="WorldEnvironment" type="WorldEnvironment" parent="HSplitContainer/SubViewportContainer/SubViewport" unique_id=560588596]
+environment = SubResource("Environment_ol8wa")
 
-[node name="GridMap" type="GridMap" parent="HSplitContainer/SubViewportContainer/SubViewport/WorldEnvironment" unique_id=503806762]
+[node name="Camera3D" type="Camera3D" parent="HSplitContainer/SubViewportContainer/SubViewport" unique_id=1346264144]
+current = true
+near = 0.1
+far = 100.0
+script = ExtResource("1")
 
-[node name="Camera3D" type="Camera3D" parent="HSplitContainer/SubViewportContainer/SubViewport" unique_id=708393443]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.5, 0, 0.5)
+[node name="DirectionalLight3D" type="DirectionalLight3D" parent="HSplitContainer/SubViewportContainer/SubViewport" unique_id=729921506]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.5, 5, 0.5)
 
-[node name="DirectionalLight3D" type="DirectionalLight3D" parent="HSplitContainer/SubViewportContainer/SubViewport" unique_id=43662523]
+[node name="CubeContainer" type="Node3D" parent="HSplitContainer/SubViewportContainer/SubViewport" unique_id=2072925449]
 
-[node name="ScrollContainer" type="ScrollContainer" parent="HSplitContainer" unique_id=1861887440]
+[node name="Sidebar" type="PanelContainer" parent="HSplitContainer"]
 layout_mode = 2
+size_flags_horizontal = 3
+size_flags_stretch_ratio = 1.0
 
-[node name="VBoxContainer" type="VBoxContainer" parent="HSplitContainer/ScrollContainer" unique_id=164011603]
+[node name="SidebarVBox" type="VBoxContainer" parent="HSplitContainer/Sidebar"]
 layout_mode = 2
+size_flags_horizontal = 3
+
+[node name="ScrollContainer" type="ScrollContainer" parent="HSplitContainer/Sidebar/SidebarVBox" unique_id=678035775]
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 3
+
+[node name="MarginContainer" type="MarginContainer" parent="HSplitContainer/Sidebar/SidebarVBox/ScrollContainer"]
+layout_mode = 2
+size_flags_horizontal = 3
+
+[node name="VBoxContainer" type="VBoxContainer" parent="HSplitContainer/Sidebar/SidebarVBox/ScrollContainer/MarginContainer" unique_id=728408975]
+layout_mode = 2
+size_flags_horizontal = 3
