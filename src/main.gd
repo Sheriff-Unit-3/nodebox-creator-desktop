@@ -140,26 +140,19 @@ func _create_grid_and_axes() -> void:
 
 	var axis_colors := [Color.RED, Color.GREEN, Color.BLUE]
 	var axis_length := 4.0
-	var dirs := [Vector3.RIGHT, Vector3.UP, Vector3.BACK]
+	var axis_t := 0.012
+	var axis_sizes := [Vector3(axis_length, axis_t, axis_t), Vector3(axis_t, axis_length, axis_t), Vector3(axis_t, axis_t, axis_length)]
+	var axis_dirs := [Vector3.RIGHT, Vector3.UP, Vector3.BACK]
 	for d in 3:
-		var am := ArrayMesh.new()
-		var av := PackedVector3Array()
-		var ac := PackedColorArray()
-		av.append(Vector3.ZERO)
-		av.append(dirs[d] * axis_length)
-		ac.append(Color.WHITE)
-		ac.append(Color.WHITE)
-		var arrs := []
-		arrs.resize(Mesh.ARRAY_MAX)
-		arrs[Mesh.ARRAY_VERTEX] = av
-		arrs[Mesh.ARRAY_COLOR] = ac
-		am.add_surface_from_arrays(Mesh.PRIMITIVE_LINES, arrs)
+		var ami := MeshInstance3D.new()
+		var box := BoxMesh.new()
+		box.size = axis_sizes[d]
 		var amat := StandardMaterial3D.new()
 		amat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
 		amat.albedo_color = axis_colors[d]
-		am.surface_set_material(0, amat)
-		var ami := MeshInstance3D.new()
-		ami.mesh = am
+		box.material = amat
+		ami.mesh = box
+		ami.position = axis_dirs[d] * (axis_length / 2.0)
 		cube_container.add_child(ami)
 
 func _build_sidebar() -> void:
@@ -603,6 +596,17 @@ func _render_cube_entry(cube: Dictionary) -> void:
 	label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	header.add_child(label)
 
+	var edit := LineEdit.new()
+	edit.visible = false
+	edit.placeholder_text = tr("Cube name")
+	edit.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	header.add_child(edit)
+	header.move_child(edit, label.get_index() + 1)
+
+	var rename_btn := _make_white_button(tr("Rename"))
+	rename_btn.add_theme_font_size_override("font_size", 12)
+	header.add_child(rename_btn)
+
 	var remove_btn := _make_red_button(tr("Remove"))
 	remove_btn.add_theme_font_size_override("font_size", 12)
 	header.add_child(remove_btn)
@@ -622,6 +626,33 @@ func _render_cube_entry(cube: Dictionary) -> void:
 			expand_btn.text = "-"
 	)
 
+	var finish_rename := func():
+		if not edit.visible:
+			return
+		var name := edit.text.strip_edges()
+		if not name.is_empty():
+			cube.name = name
+			cube.custom_name = true
+		edit.visible = false
+		label.visible = true
+		_update_cube_label(label, cube)
+
+	edit.text_submitted.connect(func(_t): finish_rename.call())
+	edit.focus_exited.connect(func(): finish_rename.call())
+	edit.gui_input.connect(func(event):
+		if event is InputEventKey and event.keycode == KEY_ESCAPE and not event.is_echo() and event.pressed:
+			edit.visible = false
+			label.visible = true
+	)
+
+	rename_btn.pressed.connect(func():
+		edit.text = cube.get("name", "")
+		edit.select_all()
+		label.visible = false
+		edit.visible = true
+		edit.grab_focus()
+	)
+
 	remove_btn.pressed.connect(func():
 		cube_manager.remove_cube(cube)
 		_redraw_cube_list()
@@ -631,6 +662,9 @@ func _render_cube_entry(cube: Dictionary) -> void:
 	_update_cube_label(label, cube)
 
 func _update_cube_label(label: Label, cube: Dictionary) -> void:
+	if cube.get("custom_name", false):
+		label.text = cube.name
+		return
 	var p: Vector3 = cube.position
 	var e: Vector3 = cube.extents
 	label.text = "(" + str(snapped(p.x, 0.01)) + ", " + str(snapped(p.y, 0.01)) + ", " + str(snapped(p.z, 0.01)) + "; " + str(snapped(e.x, 0.01)) + ", " + str(snapped(e.y, 0.01)) + ", " + str(snapped(e.z, 0.01)) + ")"

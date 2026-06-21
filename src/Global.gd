@@ -23,6 +23,7 @@ var cubes := {
 	"wallmounted_wall_side": []
 }
 var face_materials: Array[StandardMaterial3D] = []
+var _cube_counter := 0
 var current_nodebox_type := "fixed"
 
 # BoxMesh surface index: 0=right(+X), 1=left(-X), 2=top(+Y), 3=bottom(-Y), 4=front(-Z), 5=back(+Z)
@@ -58,7 +59,9 @@ func _initialize_face_materials() -> void:
 		face_materials.append(mat)
 
 func create_cube() -> Dictionary:
+	_cube_counter += 1
 	return {
+		"name": "Cube " + str(_cube_counter),
 		"position": Vector3(0, 0, 0),
 		"extents": Vector3(1, 1, 1),
 		"mesh_instance": null,

@@ -64,27 +64,26 @@ func _unhandled_input(event: InputEvent) -> void:
 		get_viewport().set_input_as_handled()
 
 	if event is InputEventKey:
-		if not viewport_focused:
+		if not viewport_focused or event.echo:
 			return
-		var pressed = event.pressed and not event.echo
 		match event.keycode:
 			KEY_EQUAL, KEY_KP_ADD:
-				zoom_in = pressed
+				zoom_in = event.pressed
 				get_viewport().set_input_as_handled()
 			KEY_MINUS, KEY_KP_SUBTRACT:
-				zoom_out = pressed
+				zoom_out = event.pressed
 				get_viewport().set_input_as_handled()
 			KEY_A, KEY_LEFT:
-				orbit_left = pressed
+				orbit_left = event.pressed
 				get_viewport().set_input_as_handled()
 			KEY_D, KEY_RIGHT:
-				orbit_right = pressed
+				orbit_right = event.pressed
 				get_viewport().set_input_as_handled()
 			KEY_W, KEY_UP:
-				orbit_up = pressed
+				orbit_up = event.pressed
 				get_viewport().set_input_as_handled()
 			KEY_S, KEY_DOWN:
-				orbit_down = pressed
+				orbit_down = event.pressed
 				get_viewport().set_input_as_handled()
 
 func camera_recalc() -> void:
@@ -101,6 +100,12 @@ func camera_recalc() -> void:
 
 func focus_viewport() -> void:
 	viewport_focused = true
+	orbit_left = Input.is_key_pressed(KEY_A) or Input.is_key_pressed(KEY_LEFT)
+	orbit_right = Input.is_key_pressed(KEY_D) or Input.is_key_pressed(KEY_RIGHT)
+	orbit_up = Input.is_key_pressed(KEY_W) or Input.is_key_pressed(KEY_UP)
+	orbit_down = Input.is_key_pressed(KEY_S) or Input.is_key_pressed(KEY_DOWN)
+	zoom_in = Input.is_key_pressed(KEY_EQUAL) or Input.is_key_pressed(KEY_KP_ADD)
+	zoom_out = Input.is_key_pressed(KEY_MINUS) or Input.is_key_pressed(KEY_KP_SUBTRACT)
 
 func blur_viewport() -> void:
 	viewport_focused = false
