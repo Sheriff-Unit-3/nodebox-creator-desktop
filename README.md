@@ -10,7 +10,7 @@ Contributions are welcome! Whether it's a pr, translation, or a bug report.
 Just try to stick to the current formatting/style, and keep your commit messages informative!
 
 ## Attribution
-Original project: [Luanti Node Box Creator (Web Version)](https://codeberg.org/luanti-tools/nodebox-creator)
+Web project: [Luanti Node Box Creator (Web Version)](https://codeberg.org/luanti-tools/nodebox-creator)
 
 Current Maintainers: 
 + [Sheriff_U3](https://codeberg.org/Sheriff_U3) - Lead Developer and Project Maintainer

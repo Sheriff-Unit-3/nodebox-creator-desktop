@@ -25,13 +25,18 @@ func _side_label(side: String) -> String:
 # BoxMesh surface index for each side name
 const SIDE_SURFACE := { "right": 0, "left": 1, "top": 2, "bottom": 3, "front": 4, "back": 5 }
 
+var _TYPE_REGEX: RegEx
+var _BOX_REGEX: RegEx
+var _FRAC_REGEX: RegEx
+
 var type_option: OptionButton
 var group_option: OptionButton
 var cube_list_container: VBoxContainer
 var textures_container: VBoxContainer
 var textures_toggle: Button
-var export_container: VBoxContainer
+var export_container: Control
 var export_code: TextEdit
+var export_copy_btn: Button
 var import_text: TextEdit
 var file_dialogs: Dictionary = {}
 var texture_remove_btns: Dictionary = {}
@@ -40,9 +45,26 @@ var _lang_selector: OptionButton
 var _viewport_hint_label: Label
 
 func _ready() -> void:
+	_TYPE_REGEX = RegEx.create_from_string("type\\s*=\\s*\"(\\w+)\"")
+	_BOX_REGEX = RegEx.create_from_string("\\{\\s*\\{\\s*(-?\\d+\\.?\\d*)\\s*,\\s*(-?\\d+\\.?\\d*)\\s*,\\s*(-?\\d+\\.?\\d*)\\s*,\\s*(-?\\d+\\.?\\d*)\\s*,\\s*(-?\\d+\\.?\\d*)\\s*,\\s*(-?\\d+\\.?\\d*)\\s*\\}\\s*\\}|(-?\\d+\\.?\\d*)\\s*,\\s*(-?\\d+\\.?\\d*)\\s*,\\s*(-?\\d+\\.?\\d*)\\s*,\\s*(-?\\d+\\.?\\d*)\\s*,\\s*(-?\\d+\\.?\\d*)\\s*,\\s*(-?\\d+\\.?\\d*)")
+	_FRAC_REGEX = RegEx.create_from_string("(\\d+)/(\\d+)")
+	Engine.max_fps = 30
+	OS.low_processor_usage_mode_sleep_usec = 50000
+
+	var icon := Image.load_from_file(ProjectSettings.globalize_path("res://icons/LNBC.png"))
+	if icon:
+		DisplayServer.set_icon(icon)
+
+	var root_bg := ColorRect.new()
+	root_bg.color = Color("#198eff")
+	root_bg.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	add_child(root_bg)
+	move_child(root_bg, 0)
+
 	_sidebar_wrapper = get_node("HSplitContainer/Sidebar/SidebarVBox") as VBoxContainer
 	var sidebar_bg := StyleBoxFlat.new()
 	sidebar_bg.bg_color = Color("#198eff")
+	sidebar_bg.content_margin_bottom = 6
 	var sidebar_panel: PanelContainer = get_node("HSplitContainer/Sidebar") as PanelContainer
 	sidebar_panel.add_theme_stylebox_override("panel", sidebar_bg)
 
@@ -55,10 +77,16 @@ func _ready() -> void:
 	margin.add_theme_constant_override("margin_bottom", 6)
 
 	var hsplit: HSplitContainer = get_node("HSplitContainer") as HSplitContainer
-	var splitter_bg := StyleBoxFlat.new()
-	splitter_bg.bg_color = Color("#0066ff")
-	splitter_bg.set_corner_radius_all(0)
-	hsplit.add_theme_stylebox_override("separator", splitter_bg)
+	hsplit.add_theme_constant_override("separation", 6)
+	var splitter_theme := Theme.new()
+	var grabber_bg := StyleBoxFlat.new()
+	grabber_bg.bg_color = Color("#198eff")
+	grabber_bg.border_width_left = 1
+	grabber_bg.border_width_right = 1
+	grabber_bg.border_color = Color("#0066ff")
+	splitter_theme.set_stylebox("grabber", "HSplitContainer", grabber_bg)
+	splitter_theme.set_stylebox("grabber", "SplitContainer", grabber_bg)
+	hsplit.theme = splitter_theme
 
 	var root_theme := Theme.new()
 	var te_bg := StyleBoxFlat.new()
@@ -164,6 +192,10 @@ func _make_white_button(text: String) -> Button:
 	var b := Button.new()
 	b.text = text
 	b.add_theme_color_override("font_color", Color.BLACK)
+	b.add_theme_color_override("font_hover_color", Color.BLACK)
+	b.add_theme_color_override("font_pressed_color", Color.BLACK)
+	b.add_theme_color_override("font_focus_color", Color.BLACK)
+	b.add_theme_color_override("font_hover_pressed_color", Color.BLACK)
 	var sb := StyleBoxFlat.new()
 	sb.bg_color = Color.WHITE
 	sb.border_width_left = 1
@@ -177,12 +209,42 @@ func _make_white_button(text: String) -> Button:
 	sb.content_margin_top = 3
 	sb.content_margin_bottom = 3
 	b.add_theme_stylebox_override("normal", sb)
+	var hover_sb := StyleBoxFlat.new()
+	hover_sb.bg_color = Color("#cccccc")
+	hover_sb.border_width_left = 1
+	hover_sb.border_width_right = 1
+	hover_sb.border_width_top = 1
+	hover_sb.border_width_bottom = 1
+	hover_sb.border_color = Color.BLACK
+	hover_sb.set_corner_radius_all(5)
+	hover_sb.content_margin_left = 8
+	hover_sb.content_margin_right = 8
+	hover_sb.content_margin_top = 3
+	hover_sb.content_margin_bottom = 3
+	b.add_theme_stylebox_override("hover", hover_sb)
+	var pressed_sb := StyleBoxFlat.new()
+	pressed_sb.bg_color = Color("#b3b3b3")
+	pressed_sb.border_width_left = 1
+	pressed_sb.border_width_right = 1
+	pressed_sb.border_width_top = 1
+	pressed_sb.border_width_bottom = 1
+	pressed_sb.border_color = Color.BLACK
+	pressed_sb.set_corner_radius_all(5)
+	pressed_sb.content_margin_left = 8
+	pressed_sb.content_margin_right = 8
+	pressed_sb.content_margin_top = 3
+	pressed_sb.content_margin_bottom = 3
+	b.add_theme_stylebox_override("pressed", pressed_sb)
 	return b
 
 func _make_red_button(text: String) -> Button:
 	var b := Button.new()
 	b.text = text
 	b.add_theme_color_override("font_color", Color.WHITE)
+	b.add_theme_color_override("font_hover_color", Color.WHITE)
+	b.add_theme_color_override("font_pressed_color", Color.WHITE)
+	b.add_theme_color_override("font_focus_color", Color.WHITE)
+	b.add_theme_color_override("font_hover_pressed_color", Color.WHITE)
 	var sb := StyleBoxFlat.new()
 	sb.bg_color = Color("#bc0000")
 	sb.border_width_left = 1
@@ -196,13 +258,83 @@ func _make_red_button(text: String) -> Button:
 	sb.content_margin_top = 3
 	sb.content_margin_bottom = 3
 	b.add_theme_stylebox_override("normal", sb)
+	var hover_sb := StyleBoxFlat.new()
+	hover_sb.bg_color = Color("#ff0000")
+	hover_sb.border_width_left = 1
+	hover_sb.border_width_right = 1
+	hover_sb.border_width_top = 1
+	hover_sb.border_width_bottom = 1
+	hover_sb.border_color = Color.BLACK
+	hover_sb.set_corner_radius_all(5)
+	hover_sb.content_margin_left = 8
+	hover_sb.content_margin_right = 8
+	hover_sb.content_margin_top = 3
+	hover_sb.content_margin_bottom = 3
+	b.add_theme_stylebox_override("hover", hover_sb)
+	var pressed_sb := StyleBoxFlat.new()
+	pressed_sb.bg_color = Color("#e00000")
+	pressed_sb.border_width_left = 1
+	pressed_sb.border_width_right = 1
+	pressed_sb.border_width_top = 1
+	pressed_sb.border_width_bottom = 1
+	pressed_sb.border_color = Color.BLACK
+	pressed_sb.set_corner_radius_all(5)
+	pressed_sb.content_margin_left = 8
+	pressed_sb.content_margin_right = 8
+	pressed_sb.content_margin_top = 3
+	pressed_sb.content_margin_bottom = 3
+	b.add_theme_stylebox_override("pressed", pressed_sb)
 	return b
+
+func _style_dialog(dlg: AcceptDialog) -> void:
+	dlg.min_size = Vector2i(320, 0)
+
+	var panel := StyleBoxFlat.new()
+	panel.bg_color = Color.WHITE
+	panel.set_corner_radius_all(8)
+	dlg.add_theme_stylebox_override("panel", panel)
+
+	var dt := Theme.new()
+	dt.set_color("font_color", "Label", Color(0.15, 0.15, 0.15))
+	dt.set_constant("separation", "VBoxContainer", 16)
+
+	var btn_sb := StyleBoxFlat.new()
+	btn_sb.bg_color = Color("#198eff")
+	btn_sb.set_corner_radius_all(4)
+	btn_sb.content_margin_left = 20
+	btn_sb.content_margin_right = 20
+	btn_sb.content_margin_top = 6
+	btn_sb.content_margin_bottom = 6
+	dt.set_stylebox("normal", "Button", btn_sb)
+	dt.set_color("font_color", "Button", Color.WHITE)
+	dt.set_color("font_hover_color", "Button", Color.WHITE)
+	dt.set_color("font_pressed_color", "Button", Color.WHITE)
+
+	var btn_hover := StyleBoxFlat.new()
+	btn_hover.bg_color = Color("#1fa0ff")
+	btn_hover.set_corner_radius_all(4)
+	btn_hover.content_margin_left = 20
+	btn_hover.content_margin_right = 20
+	btn_hover.content_margin_top = 6
+	btn_hover.content_margin_bottom = 6
+	dt.set_stylebox("hover", "Button", btn_hover)
+
+	var btn_pressed := StyleBoxFlat.new()
+	btn_pressed.bg_color = Color("#0070cc")
+	btn_pressed.set_corner_radius_all(4)
+	btn_pressed.content_margin_left = 20
+	btn_pressed.content_margin_right = 20
+	btn_pressed.content_margin_top = 6
+	btn_pressed.content_margin_bottom = 6
+	dt.set_stylebox("pressed", "Button", btn_pressed)
+	dlg.theme = dt
 
 func _show_confirm(message: String, on_yes: Callable) -> void:
 	var dlg := AcceptDialog.new()
 	dlg.dialog_text = message
 	dlg.ok_button_text = tr("Yes")
 	dlg.add_cancel_button(tr("No"))
+	_style_dialog(dlg)
 	dlg.confirmed.connect(on_yes)
 	dlg.confirmed.connect(dlg.queue_free)
 	dlg.canceled.connect(dlg.queue_free)
@@ -213,6 +345,16 @@ func _show_confirm(message: String, on_yes: Callable) -> void:
 func _make_option_btn() -> OptionButton:
 	var ob := OptionButton.new()
 	ob.add_theme_color_override("font_color", Color.BLACK)
+	ob.add_theme_color_override("font_hover_color", Color.BLACK)
+	ob.add_theme_color_override("font_pressed_color", Color.BLACK)
+	ob.add_theme_color_override("font_focus_color", Color.BLACK)
+	ob.add_theme_color_override("font_hover_pressed_color", Color.BLACK)
+	var ob_theme := Theme.new()
+	for c in ["font_color", "font_hover_color", "font_pressed_color", "font_focus_color", "font_hover_pressed_color"]:
+		ob_theme.set_color(c, "OptionButton", Color.BLACK)
+		ob_theme.set_color(c, "Button", Color.BLACK)
+	ob_theme.set_color("font_color", "Label", Color.BLACK)
+	ob.theme = ob_theme
 	var sb := StyleBoxFlat.new()
 	sb.bg_color = Color.WHITE
 	sb.border_width_left = 1
@@ -226,7 +368,51 @@ func _make_option_btn() -> OptionButton:
 	sb.content_margin_top = 2
 	sb.content_margin_bottom = 2
 	ob.add_theme_stylebox_override("normal", sb)
+	var hover_sb := StyleBoxFlat.new()
+	hover_sb.bg_color = Color(0.9, 0.9, 0.9)
+	hover_sb.border_width_left = 1
+	hover_sb.border_width_right = 1
+	hover_sb.border_width_top = 1
+	hover_sb.border_width_bottom = 1
+	hover_sb.border_color = Color.BLACK
+	hover_sb.set_corner_radius_all(5)
+	hover_sb.content_margin_left = 6
+	hover_sb.content_margin_right = 6
+	hover_sb.content_margin_top = 2
+	hover_sb.content_margin_bottom = 2
+	ob.add_theme_stylebox_override("hover", hover_sb)
+	var pressed_sb := StyleBoxFlat.new()
+	pressed_sb.bg_color = Color(0.8, 0.8, 0.8)
+	pressed_sb.border_width_left = 1
+	pressed_sb.border_width_right = 1
+	pressed_sb.border_width_top = 1
+	pressed_sb.border_width_bottom = 1
+	pressed_sb.border_color = Color.BLACK
+	pressed_sb.set_corner_radius_all(5)
+	pressed_sb.content_margin_left = 6
+	pressed_sb.content_margin_right = 6
+	pressed_sb.content_margin_top = 2
+	pressed_sb.content_margin_bottom = 2
+	ob.add_theme_stylebox_override("pressed", pressed_sb)
 	ob.add_theme_font_size_override("font_size", 12)
+
+	var popup := ob.get_popup()
+	var popup_theme := Theme.new()
+	var popup_panel := StyleBoxFlat.new()
+	popup_panel.bg_color = Color.WHITE
+	popup_panel.border_width_left = 1
+	popup_panel.border_width_right = 1
+	popup_panel.border_width_top = 1
+	popup_panel.border_width_bottom = 1
+	popup_panel.border_color = Color.BLACK
+	popup_panel.set_corner_radius_all(4)
+	popup_theme.set_stylebox("panel", "PopupMenu", popup_panel)
+	var popup_hover := StyleBoxFlat.new()
+	popup_hover.bg_color = Color(0.9, 0.9, 0.9)
+	popup_theme.set_stylebox("hover", "PopupMenu", popup_hover)
+	popup_theme.set_color("font_color", "PopupMenu", Color.BLACK)
+	popup_theme.set_color("font_hover_color", "PopupMenu", Color.BLACK)
+	popup.theme = popup_theme
 	return ob
 
 func _build_cubes_section() -> void:
@@ -316,6 +502,7 @@ func _on_new_cube() -> void:
 	if section.begins_with("wallmounted_") and not Global.cubes[section].is_empty():
 		var dlg := AcceptDialog.new()
 		dlg.dialog_text = tr("Wallmounted nodeboxes can only have 1 cube per direction")
+		_style_dialog(dlg)
 		add_child(dlg)
 		dlg.popup_centered()
 		return
@@ -346,8 +533,15 @@ func _clear_children(node: Node) -> void:
 func _make_expand_toggle() -> Button:
 	var b := Button.new()
 	b.text = "+"
-	b.custom_minimum_size = Vector2(20, 20)
+	b.custom_minimum_size = Vector2(18, 18)
+	b.size_flags_horizontal = 0
+	b.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	b.add_theme_color_override("font_color", Color.WHITE)
+	b.add_theme_color_override("font_hover_color", Color.WHITE)
+	b.add_theme_color_override("font_pressed_color", Color.WHITE)
+	b.add_theme_color_override("font_focus_color", Color.WHITE)
+	b.add_theme_color_override("font_hover_pressed_color", Color.WHITE)
+	b.add_theme_font_size_override("font_size", ThemeDB.fallback_font_size - 2)
 	var sb := StyleBoxFlat.new()
 	sb.bg_color = Color("#00a5ff")
 	sb.border_width_left = 1
@@ -356,7 +550,37 @@ func _make_expand_toggle() -> Button:
 	sb.border_width_bottom = 1
 	sb.border_color = Color("#0081ff")
 	sb.set_corner_radius_all(4)
+	sb.content_margin_left = 2
+	sb.content_margin_right = 2
+	sb.content_margin_top = 1
+	sb.content_margin_bottom = 1
 	b.add_theme_stylebox_override("normal", sb)
+	var hover_sb := StyleBoxFlat.new()
+	hover_sb.bg_color = Color("#00bfff")
+	hover_sb.border_width_left = 1
+	hover_sb.border_width_right = 1
+	hover_sb.border_width_top = 1
+	hover_sb.border_width_bottom = 1
+	hover_sb.border_color = Color("#0081ff")
+	hover_sb.set_corner_radius_all(4)
+	hover_sb.content_margin_left = 2
+	hover_sb.content_margin_right = 2
+	hover_sb.content_margin_top = 1
+	hover_sb.content_margin_bottom = 1
+	b.add_theme_stylebox_override("hover", hover_sb)
+	var pressed_sb := StyleBoxFlat.new()
+	pressed_sb.bg_color = Color("#0090d0")
+	pressed_sb.border_width_left = 1
+	pressed_sb.border_width_right = 1
+	pressed_sb.border_width_top = 1
+	pressed_sb.border_width_bottom = 1
+	pressed_sb.border_color = Color("#0081ff")
+	pressed_sb.set_corner_radius_all(4)
+	pressed_sb.content_margin_left = 2
+	pressed_sb.content_margin_right = 2
+	pressed_sb.content_margin_top = 1
+	pressed_sb.content_margin_bottom = 1
+	b.add_theme_stylebox_override("pressed", pressed_sb)
 	return b
 
 func _render_cube_entry(cube: Dictionary) -> void:
@@ -386,7 +610,7 @@ func _render_cube_entry(cube: Dictionary) -> void:
 	entry.add_child(header)
 
 	expand_btn.pressed.connect(func():
-		var existing = entry.get_meta("configurator", null) as HBoxContainer
+		var existing: VBoxContainer = entry.get_meta("configurator") if entry.has_meta("configurator") else null
 		if existing:
 			existing.queue_free()
 			entry.set_meta("configurator", null)
@@ -422,11 +646,18 @@ func _make_fieldset(title: String) -> VBoxContainer:
 	fs.add_theme_constant_override("separation", 2)
 	return fs
 
-func _make_configurator(cube: Dictionary, label: Label) -> HBoxContainer:
-	var config := HBoxContainer.new()
-	config.add_theme_constant_override("separation", 10)
+func _make_configurator(cube: Dictionary, label: Label) -> VBoxContainer:
+	var config := VBoxContainer.new()
+	config.add_theme_constant_override("separation", 4)
 
-	var pos_fs := _make_fieldset(tr("Position"))
+	var pos_title := Label.new()
+	pos_title.text = tr("Position")
+	pos_title.add_theme_color_override("font_color", Color.WHITE)
+	pos_title.add_theme_font_size_override("font_size", ThemeDB.fallback_font_size + 1)
+	config.add_child(pos_title)
+
+	var pos_row := HBoxContainer.new()
+	pos_row.add_theme_constant_override("separation", 6)
 	for axis_info in [{"name":"x","display":"X"}, {"name":"y","display":"Y"}, {"name":"z","display":"Z"}]:
 		var a: String = axis_info.name
 		var display: String = axis_info.display
@@ -443,10 +674,17 @@ func _make_configurator(cube: Dictionary, label: Label) -> HBoxContainer:
 				cube_manager.update_cube_mesh(cube)
 				_update_cube_label(label, cube)
 		)
-		pos_fs.add_child(field)
-	config.add_child(pos_fs)
+		pos_row.add_child(field)
+	config.add_child(pos_row)
 
-	var scale_fs := _make_fieldset(tr("Scale"))
+	var scale_title := Label.new()
+	scale_title.text = tr("Scale")
+	scale_title.add_theme_color_override("font_color", Color.WHITE)
+	scale_title.add_theme_font_size_override("font_size", ThemeDB.fallback_font_size + 1)
+	config.add_child(scale_title)
+
+	var scale_row := HBoxContainer.new()
+	scale_row.add_theme_constant_override("separation", 6)
 	for axis_info in [{"name":"x","display":"X"}, {"name":"y","display":"Y"}, {"name":"z","display":"Z"}]:
 		var a: String = axis_info.name
 		var display: String = axis_info.display
@@ -463,8 +701,8 @@ func _make_configurator(cube: Dictionary, label: Label) -> HBoxContainer:
 				cube_manager.update_cube_mesh(cube)
 				_update_cube_label(label, cube)
 		)
-		scale_fs.add_child(field)
-	config.add_child(scale_fs)
+		scale_row.add_child(field)
+	config.add_child(scale_row)
 
 	return config
 
@@ -477,11 +715,11 @@ func _get_axis(v: Vector3, axis: String) -> float:
 
 func _make_spin_field(display_name: String, initial_value: float, on_change: Callable) -> HBoxContainer:
 	var hb := HBoxContainer.new()
-	hb.add_theme_constant_override("separation", 6)
+	hb.add_theme_constant_override("separation", 3)
 	var lbl := Label.new()
 	lbl.text = display_name
 	lbl.add_theme_color_override("font_color", Color.WHITE)
-	lbl.add_theme_font_size_override("font_size", ThemeDB.fallback_font_size - 2)
+	lbl.add_theme_font_size_override("font_size", ThemeDB.fallback_font_size - 3)
 	hb.add_child(lbl)
 
 	var sp := SpinBox.new()
@@ -490,7 +728,17 @@ func _make_spin_field(display_name: String, initial_value: float, on_change: Cal
 	sp.step = 1
 	sp.value = initial_value
 	sp.value_changed.connect(on_change)
-	sp.custom_minimum_size = Vector2(70, 0)
+	sp.custom_minimum_size = Vector2(55, 0)
+	sp.add_theme_font_size_override("font_size", ThemeDB.fallback_font_size - 3)
+	var sp_bg := StyleBoxFlat.new()
+	sp_bg.bg_color = Color.WHITE
+	sp_bg.content_margin_left = 3
+	sp_bg.content_margin_right = 3
+	var le := sp.get_line_edit()
+	le.add_theme_stylebox_override("normal", sp_bg)
+	le.add_theme_stylebox_override("focus", sp_bg)
+	le.add_theme_color_override("font_color", Color(0, 0, 0))
+	le.add_theme_font_size_override("font_size", ThemeDB.fallback_font_size - 3)
 	hb.add_child(sp)
 	return hb
 
@@ -498,20 +746,7 @@ func _build_textures_section() -> void:
 	var header := HBoxContainer.new()
 	header.add_theme_constant_override("separation", 5)
 
-	textures_toggle = Button.new()
-	textures_toggle.text = "+"
-	textures_toggle.custom_minimum_size = Vector2(20, 20)
-	textures_toggle.add_theme_color_override("font_color", Color.WHITE)
-	var toggle_sb := StyleBoxFlat.new()
-	toggle_sb.bg_color = Color("#00a5ff")
-	toggle_sb.border_width_left = 1
-	toggle_sb.border_width_right = 1
-	toggle_sb.border_width_top = 1
-	toggle_sb.border_width_bottom = 1
-	toggle_sb.border_color = Color("#0081ff")
-	toggle_sb.set_corner_radius_all(4)
-	textures_toggle.add_theme_stylebox_override("normal", toggle_sb)
-	textures_toggle.add_theme_font_size_override("font_size", ThemeDB.fallback_font_size - 2)
+	textures_toggle = _make_expand_toggle()
 	header.add_child(textures_toggle)
 
 	var title := _make_label(tr("Textures"), true)
@@ -555,10 +790,16 @@ func _build_textures_section() -> void:
 		row.add_child(fn_lbl)
 
 		var remove_btn := Button.new()
-		remove_btn.text = "×"
-		remove_btn.visible = false
+		remove_btn.text = tr("Clear")
+		remove_btn.flat = true
+		remove_btn.modulate = Color.TRANSPARENT
+		remove_btn.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		remove_btn.add_theme_color_override("font_color", Color("#bc0000"))
-		remove_btn.add_theme_font_size_override("font_size", ThemeDB.fallback_font_size + 4)
+		remove_btn.add_theme_color_override("font_hover_color", Color("#e00000"))
+		remove_btn.add_theme_color_override("font_pressed_color", Color("#e00000"))
+		remove_btn.add_theme_color_override("font_focus_color", Color("#bc0000"))
+		remove_btn.add_theme_color_override("font_hover_pressed_color", Color("#e00000"))
+		remove_btn.add_theme_font_size_override("font_size", ThemeDB.fallback_font_size - 1)
 		texture_remove_btns[side] = remove_btn
 		row.add_child(remove_btn)
 
@@ -616,7 +857,9 @@ func _apply_texture(side: String, path: String) -> void:
 	if fn_label:
 		fn_label.text = fn
 	if side in texture_remove_btns:
-		texture_remove_btns[side].visible = true
+		var btn: Button = texture_remove_btns[side]
+		btn.modulate = Color.WHITE
+		btn.mouse_filter = Control.MOUSE_FILTER_STOP
 
 func _clear_texture(side: String) -> void:
 	var surface_idx = SIDE_SURFACE.get(side, 0) as int
@@ -628,18 +871,25 @@ func _clear_texture(side: String) -> void:
 	if fn_label:
 		fn_label.text = ""
 	if side in texture_remove_btns:
-		texture_remove_btns[side].visible = false
+		var btn: Button = texture_remove_btns[side]
+		btn.modulate = Color.TRANSPARENT
+		btn.mouse_filter = Control.MOUSE_FILTER_IGNORE
 
 func _on_set_default_texture() -> void:
+	var key := "default"
+	if key in file_dialogs:
+		file_dialogs[key].popup_centered()
+		return
 	var fd := FileDialog.new()
 	fd.file_mode = FileDialog.FILE_MODE_OPEN_FILE
 	fd.add_filter("*.png, *.jpg, *.jpeg", "Images")
 	fd.access = FileDialog.ACCESS_FILESYSTEM
-	add_child(fd)
+	file_dialogs[key] = fd
 	fd.file_selected.connect(func(path: String):
 		for side in TILE_ORDER:
 			_apply_texture(side, path)
 	)
+	add_child(fd)
 	fd.popup_centered()
 
 func _on_clear_all_textures() -> void:
@@ -656,27 +906,60 @@ func _build_export_section() -> void:
 	header.add_child(export_btn)
 	vbox.add_child(header)
 
-	export_container = VBoxContainer.new()
+	export_container = Control.new()
+	export_container.custom_minimum_size = Vector2(0, 100)
 	export_container.visible = false
 	vbox.add_child(export_container)
 
 	export_code = TextEdit.new()
 	export_code.editable = false
-	export_code.custom_minimum_size = Vector2(0, 100)
 	export_code.syntax_highlighter = null
 	var export_bg := StyleBoxFlat.new()
 	export_bg.bg_color = Color.WHITE
+	export_bg.content_margin_left = 8
+	export_bg.content_margin_right = 30
+	export_bg.content_margin_top = 4
+	export_bg.content_margin_bottom = 4
 	export_code.add_theme_stylebox_override("normal", export_bg)
 	export_code.add_theme_stylebox_override("focus", export_bg)
 	export_code.add_theme_stylebox_override("read_only", export_bg)
 	export_code.add_theme_color_override("font_color", Color(0, 0, 0))
 	export_code.add_theme_color_override("font_readonly_color", Color(0, 0, 0))
 	export_container.add_child(export_code)
+	export_code.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 
-	var copy_btn := _make_white_button(tr("Copy"))
-	copy_btn.add_theme_font_size_override("font_size", 12)
+	var copy_btn := Button.new()
+	copy_btn.text = "⎘"
+	copy_btn.tooltip_text = tr("Copy to clipboard")
+	var copy_bg := StyleBoxFlat.new()
+	copy_bg.bg_color = Color("#009cff")
+	copy_bg.border_width_left = 1
+	copy_bg.border_width_right = 1
+	copy_bg.border_width_top = 1
+	copy_bg.border_width_bottom = 1
+	copy_bg.border_color = Color("#0081ff")
+	copy_bg.set_corner_radius_all(3)
+	copy_bg.content_margin_left = 4
+	copy_bg.content_margin_right = 4
+	copy_bg.content_margin_top = 2
+	copy_bg.content_margin_bottom = 2
+	copy_btn.add_theme_stylebox_override("normal", copy_bg)
+	var copy_hover := copy_bg.duplicate() as StyleBoxFlat
+	copy_hover.bg_color = Color("#00b7ff")
+	copy_btn.add_theme_stylebox_override("hover", copy_hover)
+	copy_btn.add_theme_color_override("font_color", Color.WHITE)
+	copy_btn.add_theme_color_override("font_hover_color", Color.WHITE)
+	copy_btn.add_theme_color_override("font_pressed_color", Color.WHITE)
+	copy_btn.add_theme_font_size_override("font_size", 14)
+	copy_btn.custom_minimum_size = Vector2(26, 22)
 	copy_btn.pressed.connect(_on_copy_export)
+	export_copy_btn = copy_btn
 	export_container.add_child(copy_btn)
+	copy_btn.set_anchors_preset(Control.PRESET_TOP_RIGHT)
+	copy_btn.offset_left = -48
+	copy_btn.offset_right = -20
+	copy_btn.offset_top = 4
+	copy_btn.offset_bottom = 26
 
 func _on_export() -> void:
 	export_container.visible = true
@@ -684,6 +967,42 @@ func _on_export() -> void:
 
 func _on_copy_export() -> void:
 	DisplayServer.clipboard_set(export_code.text)
+	export_copy_btn.text = "✓"
+	var copy_bg := StyleBoxFlat.new()
+	copy_bg.bg_color = Color("#28a745")
+	copy_bg.border_width_left = 1
+	copy_bg.border_width_right = 1
+	copy_bg.border_width_top = 1
+	copy_bg.border_width_bottom = 1
+	copy_bg.border_color = Color("#1e7e34")
+	copy_bg.set_corner_radius_all(3)
+	copy_bg.content_margin_left = 4
+	copy_bg.content_margin_right = 4
+	copy_bg.content_margin_top = 2
+	copy_bg.content_margin_bottom = 2
+	export_copy_btn.add_theme_stylebox_override("normal", copy_bg)
+	export_copy_btn.add_theme_stylebox_override("hover", copy_bg)
+	var tw := create_tween()
+	tw.tween_interval(1.2)
+	tw.tween_callback(func():
+		export_copy_btn.text = "⎘"
+		var restore_bg := StyleBoxFlat.new()
+		restore_bg.bg_color = Color("#009cff")
+		restore_bg.border_width_left = 1
+		restore_bg.border_width_right = 1
+		restore_bg.border_width_top = 1
+		restore_bg.border_width_bottom = 1
+		restore_bg.border_color = Color("#0081ff")
+		restore_bg.set_corner_radius_all(3)
+		restore_bg.content_margin_left = 4
+		restore_bg.content_margin_right = 4
+		restore_bg.content_margin_top = 2
+		restore_bg.content_margin_bottom = 2
+		export_copy_btn.add_theme_stylebox_override("normal", restore_bg)
+		var restore_hover := restore_bg.duplicate() as StyleBoxFlat
+		restore_hover.bg_color = Color("#00b7ff")
+		export_copy_btn.add_theme_stylebox_override("hover", restore_hover)
+	)
 
 func _generate_export_code() -> String:
 	var t := type_option.get_item_text(type_option.selected)
@@ -767,6 +1086,10 @@ func _build_import_section() -> void:
 	import_text.custom_minimum_size = Vector2(0, 100)
 	var import_bg := StyleBoxFlat.new()
 	import_bg.bg_color = Color.WHITE
+	import_bg.content_margin_left = 8
+	import_bg.content_margin_right = 8
+	import_bg.content_margin_top = 4
+	import_bg.content_margin_bottom = 4
 	import_text.add_theme_stylebox_override("normal", import_bg)
 	import_text.add_theme_stylebox_override("focus", import_bg)
 	import_text.add_theme_color_override("font_color", Color(0, 0, 0))
@@ -779,9 +1102,9 @@ func _build_footer() -> void:
 	footer_links.add_theme_constant_override("separation", 10)
 
 	var icon_data := [
-		{"path": "res://icons/luanti-tools.png", "hint": "Luanti Tools"},
-		{"path": "res://icons/codeberg.png", "hint": "Codeberg"},
-		{"path": "res://icons/luanti.png", "hint": "Luanti Forum"}
+		{"path": "res://icons/luanti-tools.png", "hint": "Luanti Tools", "url": "https://luanti-tools.codeberg.page/"},
+		{"path": "res://icons/codeberg.png", "hint": "Codeberg", "url": "https://codeberg.org/luanti-tools/nodebox-creator-desktop"},
+		{"path": "res://icons/luanti.png", "hint": "Luanti Forum", "url": "https://forum.luanti.org/viewtopic.php?t=19895"}
 	]
 	for data in icon_data:
 		var img := Image.new()
@@ -805,6 +1128,7 @@ func _build_footer() -> void:
 		sb.border_color = Color(1, 1, 1, 0.5)
 		sb.set_corner_radius_all(10)
 		btn.add_theme_stylebox_override("normal", sb)
+		btn.pressed.connect(func(): OS.shell_open(data.url))
 		footer_links.add_child(btn)
 
 	_sidebar_wrapper.add_child(_make_divider())
@@ -818,6 +1142,15 @@ func _build_footer() -> void:
 	_lang_selector.add_item("Deutsch")
 	_lang_selector.add_item("Français")
 	_lang_selector.add_theme_color_override("font_color", Color.BLACK)
+	_lang_selector.add_theme_color_override("font_hover_color", Color.BLACK)
+	_lang_selector.add_theme_color_override("font_pressed_color", Color.BLACK)
+	_lang_selector.add_theme_color_override("font_focus_color", Color.BLACK)
+	_lang_selector.add_theme_color_override("font_hover_pressed_color", Color.BLACK)
+	var lang_ob_theme := Theme.new()
+	for c in ["font_color", "font_hover_color", "font_pressed_color", "font_focus_color", "font_hover_pressed_color"]:
+		lang_ob_theme.set_color(c, "OptionButton", Color.BLACK)
+		lang_ob_theme.set_color(c, "Button", Color.BLACK)
+	_lang_selector.theme = lang_ob_theme
 	var lang_sb := StyleBoxFlat.new()
 	lang_sb.bg_color = Color.WHITE
 	lang_sb.border_width_left = 1
@@ -826,11 +1159,66 @@ func _build_footer() -> void:
 	lang_sb.border_width_bottom = 1
 	lang_sb.border_color = Color.BLACK
 	lang_sb.set_corner_radius_all(5)
+	lang_sb.content_margin_left = 10
+	lang_sb.content_margin_right = 10
+	lang_sb.content_margin_top = 4
+	lang_sb.content_margin_bottom = 4
 	_lang_selector.add_theme_stylebox_override("normal", lang_sb)
+	var lang_hover_sb := StyleBoxFlat.new()
+	lang_hover_sb.bg_color = Color(0.9, 0.9, 0.9)
+	lang_hover_sb.border_width_left = 1
+	lang_hover_sb.border_width_right = 1
+	lang_hover_sb.border_width_top = 1
+	lang_hover_sb.border_width_bottom = 1
+	lang_hover_sb.border_color = Color.BLACK
+	lang_hover_sb.set_corner_radius_all(5)
+	lang_hover_sb.content_margin_left = 10
+	lang_hover_sb.content_margin_right = 10
+	lang_hover_sb.content_margin_top = 4
+	lang_hover_sb.content_margin_bottom = 4
+	_lang_selector.add_theme_stylebox_override("hover", lang_hover_sb)
+	var lang_pressed_sb := StyleBoxFlat.new()
+	lang_pressed_sb.bg_color = Color(0.8, 0.8, 0.8)
+	lang_pressed_sb.border_width_left = 1
+	lang_pressed_sb.border_width_right = 1
+	lang_pressed_sb.border_width_top = 1
+	lang_pressed_sb.border_width_bottom = 1
+	lang_pressed_sb.border_color = Color.BLACK
+	lang_pressed_sb.set_corner_radius_all(5)
+	lang_pressed_sb.content_margin_left = 10
+	lang_pressed_sb.content_margin_right = 10
+	lang_pressed_sb.content_margin_top = 4
+	lang_pressed_sb.content_margin_bottom = 4
+	_lang_selector.add_theme_stylebox_override("pressed", lang_pressed_sb)
 	_lang_selector.add_theme_font_size_override("font_size", 12)
+
+	var lang_popup := _lang_selector.get_popup()
+	var lang_pt := Theme.new()
+	var lang_popup_panel := StyleBoxFlat.new()
+	lang_popup_panel.bg_color = Color.WHITE
+	lang_popup_panel.border_width_left = 1
+	lang_popup_panel.border_width_right = 1
+	lang_popup_panel.border_width_top = 1
+	lang_popup_panel.border_width_bottom = 1
+	lang_popup_panel.border_color = Color.BLACK
+	lang_popup_panel.set_corner_radius_all(4)
+	lang_pt.set_stylebox("panel", "PopupMenu", lang_popup_panel)
+	var lang_popup_hover := StyleBoxFlat.new()
+	lang_popup_hover.bg_color = Color(0.9, 0.9, 0.9)
+	lang_pt.set_stylebox("hover", "PopupMenu", lang_popup_hover)
+	lang_pt.set_color("font_color", "PopupMenu", Color.BLACK)
+	lang_pt.set_color("font_hover_color", "PopupMenu", Color.BLACK)
+	lang_popup.theme = lang_pt
+
 	_lang_selector.item_selected.connect(_on_lang_selected)
 	lang_selector_hb.add_child(_lang_selector)
-	_sidebar_wrapper.add_child(lang_selector_hb)
+	var lang_margin := MarginContainer.new()
+	lang_margin.add_theme_constant_override("margin_left", 8)
+	lang_margin.add_theme_constant_override("margin_right", 8)
+	lang_margin.add_theme_constant_override("margin_top", 4)
+	lang_margin.add_theme_constant_override("margin_bottom", 4)
+	lang_margin.add_child(lang_selector_hb)
+	_sidebar_wrapper.add_child(lang_margin)
 
 	var locale_to_idx := {"en": 0, "es": 1, "de": 2, "fr": 3}
 	var cur := TranslationServer.get_locale()
@@ -842,7 +1230,11 @@ func _build_footer() -> void:
 	attribution.add_theme_color_override("font_color", Color(1, 1, 1, 0.8))
 	attribution.add_theme_font_size_override("font_size", ThemeDB.fallback_font_size - 4)
 	attribution.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	_sidebar_wrapper.add_child(attribution)
+	var attribution_margin := MarginContainer.new()
+	attribution_margin.add_theme_constant_override("margin_left", 4)
+	attribution_margin.add_theme_constant_override("margin_right", 4)
+	attribution_margin.add_child(attribution)
+	_sidebar_wrapper.add_child(attribution_margin)
 
 func _on_import() -> void:
 	var code := import_text.text
@@ -862,7 +1254,7 @@ func _on_import() -> void:
 func _do_import(code: String) -> void:
 	cube_manager.clear_all()
 	var processed: String = _preprocess_math(code)
-	var type_match: RegExMatch = RegEx.create_from_string("type\\s*=\\s*\"(\\w+)\"").search(processed)
+	var type_match: RegExMatch = _TYPE_REGEX.search(processed)
 	if not type_match:
 		return
 	var nodebox_type := type_match.get_string(1)
@@ -927,8 +1319,7 @@ func _do_import(code: String) -> void:
 
 func _parse_boxes(content: String) -> Array:
 	var result := []
-	var pattern := RegEx.create_from_string("\\{\\s*\\{\\s*(-?\\d+\\.?\\d*)\\s*,\\s*(-?\\d+\\.?\\d*)\\s*,\\s*(-?\\d+\\.?\\d*)\\s*,\\s*(-?\\d+\\.?\\d*)\\s*,\\s*(-?\\d+\\.?\\d*)\\s*,\\s*(-?\\d+\\.?\\d*)\\s*\\}\\s*\\}|(-?\\d+\\.?\\d*)\\s*,\\s*(-?\\d+\\.?\\d*)\\s*,\\s*(-?\\d+\\.?\\d*)\\s*,\\s*(-?\\d+\\.?\\d*)\\s*,\\s*(-?\\d+\\.?\\d*)\\s*,\\s*(-?\\d+\\.?\\d*)")
-	for m in pattern.search_all(content):
+	for m in _BOX_REGEX.search_all(content):
 		var x1 := float(m.get_string(1)) if not m.get_string(1).is_empty() else float(m.get_string(7))
 		var y1 := float(m.get_string(2)) if not m.get_string(2).is_empty() else float(m.get_string(8))
 		var z1 := float(m.get_string(3)) if not m.get_string(3).is_empty() else float(m.get_string(9))
@@ -960,9 +1351,8 @@ func _get_table_content(code: String, keyword: String) -> String:
 
 func _preprocess_math(code: String) -> String:
 	var result: String = code
-	var frac_pattern := RegEx.create_from_string("(\\d+)/(\\d+)")
 	while true:
-		var m: RegExMatch = frac_pattern.search(result)
+		var m: RegExMatch = _FRAC_REGEX.search(result)
 		if not m:
 			break
 		var num := float(m.get_string(1))
@@ -1001,6 +1391,8 @@ func _rebuild_ui() -> void:
 	var textures_was_visible := textures_container.visible
 	var textures_toggle_text := textures_toggle.text
 	var import_code := import_text.text
+	var saved_type := type_option.get_item_text(type_option.selected) if type_option else "fixed"
+	var saved_group := group_option.get_item_text(group_option.selected) if group_option else "fixed"
 
 	for c in vbox.get_children():
 		vbox.remove_child(c)
@@ -1026,8 +1418,22 @@ func _rebuild_ui() -> void:
 			var fn_label := textures_container.get_child(tile_idx).get_node("filename_" + side) as Label
 			if fn_label:
 				fn_label.text = mat.albedo_texture.resource_path.get_file()
-			if side in texture_remove_btns:
-				texture_remove_btns[side].visible = true
+		if side in texture_remove_btns:
+			var btn: Button = texture_remove_btns[side]
+			btn.modulate = Color.WHITE if mat.albedo_texture else Color.TRANSPARENT
+			btn.mouse_filter = Control.MOUSE_FILTER_STOP if mat.albedo_texture else Control.MOUSE_FILTER_IGNORE
+
+	for i in type_option.item_count:
+		if type_option.get_item_text(i) == saved_type:
+			type_option.selected = i
+			Global.current_nodebox_type = saved_type
+			_update_group_dropdown(saved_type)
+			break
+
+	for i in group_option.item_count:
+		if group_option.get_item_text(i) == saved_group:
+			group_option.selected = i
+			break
 
 	_redraw_cube_list()
 
@@ -1044,15 +1450,10 @@ func _notification(what: int) -> void:
 			_rebuild_ui()
 		NOTIFICATION_WM_CLOSE_REQUEST:
 			_on_close_requested()
+		NOTIFICATION_APPLICATION_FOCUS_OUT:
+			Engine.max_fps = 10
+		NOTIFICATION_APPLICATION_FOCUS_IN:
+			Engine.max_fps = 30
 
 func _on_close_requested() -> void:
-	var has_cubes := false
-	for section in Global.cubes:
-		if not Global.cubes[section].is_empty():
-			has_cubes = true
-			break
-	if has_cubes:
-		_show_confirm(tr("Are you sure that you want to leave?"),
-			func(): get_tree().quit())
-	else:
-		get_tree().quit()
+	get_tree().quit()

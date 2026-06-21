@@ -22,27 +22,21 @@ func _ready() -> void:
 	camera_recalc()
 
 func _process(_delta: float) -> void:
-	var changed := false
+	if not (zoom_in or zoom_out or orbit_left or orbit_right or orbit_up or orbit_down):
+		return
 	if zoom_in:
 		zoom = max(zoom - 0.15 * 60 * _delta, 1.0)
-		changed = true
 	if zoom_out:
 		zoom = min(zoom + 0.15 * 60 * _delta, 20.0)
-		changed = true
 	if orbit_left:
 		yaw = fmod(yaw - 2.0 * 60 * _delta, 360.0)
-		changed = true
 	if orbit_right:
 		yaw = fmod(yaw + 2.0 * 60 * _delta, 360.0)
-		changed = true
 	if orbit_up:
 		pitch = clamp(pitch - 2.0 * 60 * _delta, -90.0, 90.0)
-		changed = true
 	if orbit_down:
 		pitch = clamp(pitch + 2.0 * 60 * _delta, -90.0, 90.0)
-		changed = true
-	if changed:
-		camera_recalc()
+	camera_recalc()
 
 func _unhandled_input(event: InputEvent) -> void:
 	if event is InputEventMouseButton:
