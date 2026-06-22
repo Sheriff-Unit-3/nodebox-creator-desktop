@@ -370,6 +370,7 @@ func _build_cubes_section() -> void:
 
 	group_option = _make_option_btn()
 	group_option.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	group_option.item_selected.connect(_on_group_changed)
 	controls.add_child(group_option)
 
 	var new_btn := _make_white_button(tr("New Cube"))
@@ -421,6 +422,10 @@ func _on_type_changed(index: int) -> void:
 		return
 	_do_type_change(new_type)
 
+func _on_group_changed(index: int) -> void:
+	_redraw_cube_list()
+	cube_manager.set_section_visible(_current_section())
+
 func _do_type_change(new_type: String) -> void:
 	cube_manager.clear_all()
 	Global.current_nodebox_type = new_type
@@ -432,6 +437,7 @@ func _do_type_change(new_type: String) -> void:
 	if new_type == "fixed":
 		cube_manager.add_cube("fixed")
 	_redraw_cube_list()
+	cube_manager.set_section_visible(_current_section())
 
 func _on_new_cube() -> void:
 	var section := _current_section()
@@ -1168,6 +1174,7 @@ func _do_import(code: String) -> void:
 				cube.extents = boxes[0].extents
 				cube_manager.update_cube_mesh(cube)
 	_redraw_cube_list()
+	cube_manager.set_section_visible(_current_section())
 
 func _parse_boxes(content: String) -> Array:
 	var result := []
@@ -1185,9 +1192,19 @@ func _parse_boxes(content: String) -> Array:
 	return result
 
 func _get_table_content(code: String, keyword: String) -> String:
-	var idx := code.find(keyword)
-	if idx < 0:
-		return ""
+	var idx := 0
+	while true:
+		idx = code.find(keyword, idx)
+		if idx < 0:
+			return ""
+		var end := idx + keyword.length()
+		if end < code.length() and (code[end] == "_" or code[end].is_valid_identifier()):
+			idx = end
+			continue
+		if idx > 0 and (code[idx - 1] == "_" or code[idx - 1].is_valid_identifier()):
+			idx = end
+			continue
+		break
 	var brace := code.find("{", idx)
 	if brace < 0:
 		return ""

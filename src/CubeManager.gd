@@ -100,6 +100,14 @@ func clear_section(section: String) -> void:
 			mesh.queue_free()
 	arr.clear()
 
+func set_section_visible(section: String) -> void:
+	for sec in Global.cubes:
+		var is_visible: bool = sec == section
+		for cube in Global.cubes[sec]:
+			var mi: MeshInstance3D = cube.mesh_instance as MeshInstance3D
+			if mi:
+				mi.visible = is_visible
+
 func clear_all() -> void:
 	for section in Global.cubes:
 		clear_section(section)
