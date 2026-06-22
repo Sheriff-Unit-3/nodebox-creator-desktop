@@ -1,2 +1,4 @@
 # Normalize EOL for all files that Git considers text files.
 * text=auto eol=lf
+LNBC.x86_64 filter=lfs diff=lfs merge=lfs -text
+LNBC.exe filter=lfs diff=lfs merge=lfs -text
