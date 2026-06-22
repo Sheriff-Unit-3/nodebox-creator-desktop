@@ -21,8 +21,8 @@ Global="*res://src/Global.gd"
 
 [physics]
 
-common/physics_fps=0
 3d/physics_engine=""
+common/physics_fps=0
 
 [rendering]
 
