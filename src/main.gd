@@ -3,15 +3,21 @@ extends Control
 @export var cube_manager_path := NodePath("CubeManager")
 @export var vbox_path := NodePath("HSplitContainer/Sidebar/SidebarVBox/ScrollContainer/MarginContainer/VBoxContainer")
 @export var cube_container_path := NodePath("HSplitContainer/SubViewportContainer/SubViewport/CubeContainer")
-@export var sub_viewport_path := NodePath("HSplitContainer/SubViewportContainer/SubViewport")
 
 @onready var cube_manager: CubeManager = get_node(cube_manager_path)
 @onready var vbox: VBoxContainer = get_node(vbox_path)
 @onready var cube_container: Node3D = get_node(cube_container_path)
-@onready var sub_viewport: SubViewport = get_node(sub_viewport_path)
 
-# Web display order: top, bottom, right, left, back, front
 const TILE_ORDER := ["top", "bottom", "right", "left", "back", "front"]
+const SIDE_SURFACE := { "right": 0, "left": 1, "top": 2, "bottom": 3, "front": 4, "back": 5 }
+
+const CONNECTED_SECTIONS := ["fixed", "connect_top", "connect_bottom", "connect_front",
+	"connect_back", "connect_left", "connect_right",
+	"disconnected_top", "disconnected_bottom", "disconnected_front",
+	"disconnected_back", "disconnected_left", "disconnected_right",
+	"disconnected", "disconnected_sides"]
+
+const WALLMOUNTED_SECTIONS := ["wall_top", "wall_bottom", "wall_side"]
 
 func _side_label(side: String) -> String:
 	match side:
@@ -22,8 +28,6 @@ func _side_label(side: String) -> String:
 		"back": return tr("Back (+Z)")
 		"front": return tr("Front (-Z)")
 	return ""
-# BoxMesh surface index for each side name
-const SIDE_SURFACE := { "right": 0, "left": 1, "top": 2, "bottom": 3, "front": 4, "back": 5 }
 
 var _TYPE_REGEX: RegEx
 var _BOX_REGEX: RegEx
@@ -70,7 +74,7 @@ func _ready() -> void:
 
 	vbox.add_theme_constant_override("separation", 6)
 
-	var margin = get_node("HSplitContainer/Sidebar/SidebarVBox/ScrollContainer/MarginContainer") as MarginContainer
+	var margin: MarginContainer = get_node("HSplitContainer/Sidebar/SidebarVBox/ScrollContainer/MarginContainer") as MarginContainer
 	margin.add_theme_constant_override("margin_left", 8)
 	margin.add_theme_constant_override("margin_right", 8)
 	margin.add_theme_constant_override("margin_top", 6)
@@ -392,13 +396,9 @@ func _update_group_dropdown(nodebox_type: String) -> void:
 		"fixed":
 			groups = ["fixed"]
 		"connected":
-			groups = ["fixed", "connect_top", "connect_bottom", "connect_front",
-				"connect_back", "connect_left", "connect_right",
-				"disconnected_top", "disconnected_bottom", "disconnected_front",
-				"disconnected_back", "disconnected_left", "disconnected_right",
-				"disconnected", "disconnected_sides"]
+			groups = CONNECTED_SECTIONS
 		"wallmounted":
-			groups = ["wall_top", "wall_bottom", "wall_side"]
+			groups = WALLMOUNTED_SECTIONS
 	for g in groups:
 		group_option.add_item(g)
 	group_option.selected = 0
@@ -463,7 +463,7 @@ func _current_section() -> String:
 func _redraw_cube_list() -> void:
 	_clear_children(cube_list_container)
 	var section := _current_section()
-	var arr = Global.cubes.get(section, [])
+	var arr: Array = Global.cubes.get(section, [])
 	for cube in arr:
 		_render_cube_entry(cube)
 
@@ -787,16 +787,12 @@ func _side_to_tile_index(side: String) -> int:
 	return TILE_ORDER.find(side)
 
 func _on_texture_selected(side: String, path: String) -> void:
-	if side == "all":
-		for s in TILE_ORDER:
-			_apply_texture(s, path)
-		return
 	if side in SIDE_SURFACE:
 		_apply_texture(side, path)
 
 func _apply_texture(side: String, path: String) -> void:
-	var surface_idx = SIDE_SURFACE.get(side, 0) as int
-	var mat = Global.face_materials[surface_idx]
+	var surface_idx: int = SIDE_SURFACE.get(side, 0) as int
+	var mat: StandardMaterial3D = Global.face_materials[surface_idx]
 	var img := Image.new()
 	if img.load(path) != OK:
 		return
@@ -814,8 +810,8 @@ func _apply_texture(side: String, path: String) -> void:
 		btn.mouse_filter = Control.MOUSE_FILTER_STOP
 
 func _clear_texture(side: String) -> void:
-	var surface_idx = SIDE_SURFACE.get(side, 0) as int
-	var mat = Global.face_materials[surface_idx]
+	var surface_idx: int = SIDE_SURFACE.get(side, 0) as int
+	var mat: StandardMaterial3D = Global.face_materials[surface_idx]
 	mat.albedo_texture = null
 	mat.albedo_color = Global.FACE_COLORS[side]
 	var tile_idx := _side_to_tile_index(side)
@@ -935,13 +931,8 @@ func _generate_export_code() -> String:
 			lines.append(_format_boxes("fixed"))
 			lines.append("    }")
 		"connected":
-			var sections := ["fixed", "connect_top", "connect_bottom", "connect_front",
-				"connect_back", "connect_left", "connect_right",
-				"disconnected_top", "disconnected_bottom", "disconnected_front",
-				"disconnected_back", "disconnected_left", "disconnected_right",
-				"disconnected", "disconnected_sides"]
 			var added_any: bool = false
-			for s in sections:
+			for s in CONNECTED_SECTIONS:
 				var key: String = "connected_" + s
 				var boxes: Array = Global.cubes.get(key, [])
 				if boxes.is_empty():
@@ -953,9 +944,8 @@ func _generate_export_code() -> String:
 			if added_any:
 				lines[lines.size() - 1] = lines[lines.size() - 1].trim_suffix(",")
 		"wallmounted":
-			var sections := ["wall_top", "wall_bottom", "wall_side"]
 			var added_any: bool = false
-			for s in sections:
+			for s in WALLMOUNTED_SECTIONS:
 				var key: String = "wallmounted_" + s
 				var boxes: Array = Global.cubes.get(key, [])
 				if boxes.is_empty():
@@ -1143,12 +1133,7 @@ func _do_import(code: String) -> void:
 				cube.extents = b.extents
 				cube_manager.update_cube_mesh(cube)
 		"connected":
-			var sections := ["fixed", "connect_top", "connect_bottom", "connect_front",
-				"connect_back", "connect_left", "connect_right",
-				"disconnected_top", "disconnected_bottom", "disconnected_front",
-				"disconnected_back", "disconnected_left", "disconnected_right",
-				"disconnected", "disconnected_sides"]
-			for s in sections:
+			for s in CONNECTED_SECTIONS:
 				var key: String = "connected_" + s
 				var content: String = _get_table_content(processed, s)
 				if content.is_empty():
@@ -1160,8 +1145,7 @@ func _do_import(code: String) -> void:
 					cube.extents = b.extents
 					cube_manager.update_cube_mesh(cube)
 		"wallmounted":
-			var sections := ["wall_top", "wall_bottom", "wall_side"]
-			for s in sections:
+			for s in WALLMOUNTED_SECTIONS:
 				var key: String = "wallmounted_" + s
 				var content: String = _get_table_content(processed, s)
 				if content.is_empty():
@@ -1177,7 +1161,7 @@ func _do_import(code: String) -> void:
 	cube_manager.set_section_visible(_current_section())
 
 func _parse_boxes(content: String) -> Array:
-	var result := []
+	var result: Array[Dictionary] = []
 	for m in _BOX_REGEX.search_all(content):
 		var x1 := float(m.get_string(1)) if not m.get_string(1).is_empty() else float(m.get_string(7))
 		var y1 := float(m.get_string(2)) if not m.get_string(2).is_empty() else float(m.get_string(8))
@@ -1269,7 +1253,7 @@ func _rebuild_ui() -> void:
 		c.queue_free()
 
 	while _sidebar_wrapper.get_child_count() > 1:
-		var c = _sidebar_wrapper.get_child(_sidebar_wrapper.get_child_count() - 1)
+		var c: Node = _sidebar_wrapper.get_child(_sidebar_wrapper.get_child_count() - 1)
 		_sidebar_wrapper.remove_child(c)
 		c.queue_free()
 
@@ -1282,7 +1266,7 @@ func _rebuild_ui() -> void:
 	import_text.text = import_code
 
 	for side in TILE_ORDER:
-		var mat = Global.face_materials[SIDE_SURFACE[side]]
+		var mat: StandardMaterial3D = Global.face_materials[SIDE_SURFACE[side]]
 		if mat.albedo_texture:
 			var tile_idx := _side_to_tile_index(side)
 			var fn_label := textures_container.get_child(tile_idx).get_node("filename_" + side) as Label
@@ -1306,6 +1290,7 @@ func _rebuild_ui() -> void:
 			break
 
 	_redraw_cube_list()
+	cube_manager.set_section_visible(_current_section())
 
 	var locale_to_idx := {"en": 0, "es": 1, "de": 2, "fr": 3}
 	var cur := TranslationServer.get_locale()
