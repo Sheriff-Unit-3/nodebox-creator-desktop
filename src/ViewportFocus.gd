@@ -6,6 +6,10 @@ var viewport_focused := false
 func _ready() -> void:
 	focus_entered.connect(_on_focus_entered)
 	focus_exited.connect(_on_focus_exited)
+	focus_neighbor_left = get_path()
+	focus_neighbor_right = get_path()
+	focus_neighbor_top = get_path()
+	focus_neighbor_bottom = get_path()
 
 func _gui_input(event: InputEvent) -> void:
 	if event is InputEventMouseButton and event.pressed:

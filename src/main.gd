@@ -229,50 +229,84 @@ func _make_red_button(text: String) -> Button:
 	return b
 
 func _style_dialog(dlg: AcceptDialog) -> void:
+	dlg.borderless = true
+	dlg.transparent_bg = true
 	dlg.min_size = Vector2i(320, 0)
+
+	var dt := Theme.new()
 
 	var panel := StyleBoxFlat.new()
 	panel.bg_color = Global.DIALOG_BG
-	panel.set_corner_radius_all(8)
-	dlg.add_theme_stylebox_override("panel", panel)
+	panel.border_width_left = 2
+	panel.border_width_right = 2
+	panel.border_width_top = 2
+	panel.border_width_bottom = 2
+	panel.border_color = Color.WHITE
+	panel.set_corner_radius_all(6)
+	panel.content_margin_left = 12
+	panel.content_margin_right = 12
+	panel.content_margin_top = 8
+	panel.content_margin_bottom = 8
+	dt.set_stylebox("panel", "Window", panel)
+	dt.set_stylebox("panel", "AcceptDialog", panel)
 
-	var dt := Theme.new()
+	dt.set_color("title_color", "Window", Global.DIALOG_TEXT)
 	dt.set_color("font_color", "Label", Global.DIALOG_TEXT)
 	dt.set_constant("separation", "VBoxContainer", Global.DIALOG_SEPARATION)
 
 	var btn_sb := StyleBoxFlat.new()
 	btn_sb.bg_color = Color.WHITE
 	btn_sb.set_corner_radius_all(4)
-	btn_sb.content_margin_left = 20
-	btn_sb.content_margin_right = 20
-	btn_sb.content_margin_top = 6
-	btn_sb.content_margin_bottom = 6
+	btn_sb.content_margin_left = 16
+	btn_sb.content_margin_right = 16
+	btn_sb.content_margin_top = 5
+	btn_sb.content_margin_bottom = 5
 	dt.set_stylebox("normal", "Button", btn_sb)
-	dt.set_color("font_color", "Button", Color(0, 0, 0))
-	dt.set_color("font_hover_color", "Button", Color(0, 0, 0))
-	dt.set_color("font_pressed_color", "Button", Color(0, 0, 0))
+
+	var btn_focus := StyleBoxFlat.new()
+	btn_focus.bg_color = Color.WHITE
+	btn_focus.set_corner_radius_all(4)
+	btn_focus.content_margin_left = 16
+	btn_focus.content_margin_right = 16
+	btn_focus.content_margin_top = 5
+	btn_focus.content_margin_bottom = 5
+	dt.set_stylebox("focus", "Button", btn_focus)
 
 	var btn_hover := StyleBoxFlat.new()
 	btn_hover.bg_color = Color("#cccccc")
 	btn_hover.set_corner_radius_all(4)
-	btn_hover.content_margin_left = 20
-	btn_hover.content_margin_right = 20
-	btn_hover.content_margin_top = 6
-	btn_hover.content_margin_bottom = 6
+	btn_hover.content_margin_left = 16
+	btn_hover.content_margin_right = 16
+	btn_hover.content_margin_top = 5
+	btn_hover.content_margin_bottom = 5
 	dt.set_stylebox("hover", "Button", btn_hover)
 
 	var btn_pressed := StyleBoxFlat.new()
 	btn_pressed.bg_color = Color("#b3b3b3")
 	btn_pressed.set_corner_radius_all(4)
-	btn_pressed.content_margin_left = 20
-	btn_pressed.content_margin_right = 20
-	btn_pressed.content_margin_top = 6
-	btn_pressed.content_margin_bottom = 6
+	btn_pressed.content_margin_left = 16
+	btn_pressed.content_margin_right = 16
+	btn_pressed.content_margin_top = 5
+	btn_pressed.content_margin_bottom = 5
 	dt.set_stylebox("pressed", "Button", btn_pressed)
+	dt.set_color("font_color", "Button", Color(0, 0, 0))
+	dt.set_color("font_hover_color", "Button", Color(0, 0, 0))
+	dt.set_color("font_pressed_color", "Button", Color(0, 0, 0))
+	dt.set_color("font_focus_color", "Button", Color(0, 0, 0))
+	dt.set_color("font_hover_pressed_color", "Button", Color(0, 0, 0))
+	dt.set_color("font_disabled_color", "Button", Color(0, 0, 0))
+
 	dlg.theme = dt
+	dlg.add_theme_stylebox_override("panel", panel)
+
+	var ok_btn := dlg.get_ok_button()
+	if ok_btn:
+		ok_btn.add_theme_color_override("font_color", Color.BLACK)
+		ok_btn.add_theme_color_override("font_hover_color", Color.BLACK)
 
 func _show_confirm(message: String, on_yes: Callable) -> void:
 	var dlg := AcceptDialog.new()
+	dlg.title = tr("Confirm")
 	dlg.dialog_text = message
 	dlg.ok_button_text = tr("Yes")
 	dlg.add_cancel_button(tr("No"))

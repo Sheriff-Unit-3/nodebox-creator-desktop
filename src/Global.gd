@@ -72,7 +72,7 @@ const INPUT_BG := Color.WHITE
 const SUCCESS := Color("#28a745")
 const SUCCESS_BORDER := Color("#1e7e34")
 
-const DIALOG_BG := Color("#198eff")
+const DIALOG_BG := Color("#009cff")
 const DIALOG_TEXT := Color.WHITE
 const DIALOG_SEPARATION := 16
 

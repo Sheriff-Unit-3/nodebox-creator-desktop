@@ -20,22 +20,24 @@ var zoom_out := false
 func _ready() -> void:
 	current = true
 	camera_recalc()
+	set_process(false)
 
 func _process(_delta: float) -> void:
 	if not (zoom_in or zoom_out or orbit_left or orbit_right or orbit_up or orbit_down):
+		set_process(false)
 		return
 	if zoom_in:
-		zoom = max(zoom - 0.15 * 60 * _delta, 1.0)
+		zoom = max(zoom - 0.15, 1.0)
 	if zoom_out:
-		zoom = min(zoom + 0.15 * 60 * _delta, 20.0)
+		zoom = min(zoom + 0.15, 20.0)
 	if orbit_left:
-		yaw = fmod(yaw - 2.0 * 60 * _delta, 360.0)
+		yaw = fmod(yaw - 2.0, 360.0)
 	if orbit_right:
-		yaw = fmod(yaw + 2.0 * 60 * _delta, 360.0)
+		yaw = fmod(yaw + 2.0, 360.0)
 	if orbit_up:
-		pitch = clamp(pitch - 2.0 * 60 * _delta, -90.0, 90.0)
+		pitch = clamp(pitch - 2.0, -89.9, 89.9)
 	if orbit_down:
-		pitch = clamp(pitch + 2.0 * 60 * _delta, -90.0, 90.0)
+		pitch = clamp(pitch + 2.0, -89.9, 89.9)
 	camera_recalc()
 
 func _unhandled_input(event: InputEvent) -> void:
@@ -58,7 +60,7 @@ func _unhandled_input(event: InputEvent) -> void:
 	if event is InputEventMouseMotion and orbiting:
 		var delta = event.position - last_mouse_pos
 		yaw = fmod(yaw - delta.x * sensitivity, 360.0)
-		pitch = clamp(pitch - delta.y * sensitivity, -90.0, 90.0)
+		pitch = clamp(pitch - delta.y * sensitivity, -89.9, 89.9)
 		camera_recalc()
 		last_mouse_pos = event.position
 		get_viewport().set_input_as_handled()
@@ -66,6 +68,8 @@ func _unhandled_input(event: InputEvent) -> void:
 	if event is InputEventKey:
 		if not viewport_focused or event.echo:
 			return
+		if event.pressed:
+			set_process(true)
 		match event.keycode:
 			KEY_EQUAL, KEY_KP_ADD:
 				zoom_in = event.pressed
@@ -106,6 +110,8 @@ func focus_viewport() -> void:
 	orbit_down = Input.is_key_pressed(KEY_S) or Input.is_key_pressed(KEY_DOWN)
 	zoom_in = Input.is_key_pressed(KEY_EQUAL) or Input.is_key_pressed(KEY_KP_ADD)
 	zoom_out = Input.is_key_pressed(KEY_MINUS) or Input.is_key_pressed(KEY_KP_SUBTRACT)
+	if orbit_left or orbit_right or orbit_up or orbit_down or zoom_in or zoom_out:
+		set_process(true)
 
 func blur_viewport() -> void:
 	viewport_focused = false
